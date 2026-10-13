@@ -11,9 +11,10 @@ Live site: https://cynthialmcginnis.github.io/intro-ai/
 | `machine-learning-and-deep-learning/in-class-activities/` | Sorting and matching activities |
 | `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, and other NLP activities |
 | `computer-vision-and-reinforcement-learning/` | Pixel grid, statue, and stages-of-vision demos; Computer Vision flipbook |
+| `applications-of-ai/` | Hiding in Plain Sight flipbook and Bank of America case study flipbook |
 | `course-review/` | ARIN 310 Course Constellation (3D course review map) |
 | `academic-integrity/` | Stand Over Your Own Work (GenAI academic integrity lecture) |
 
-Recommender Systems, Robotics and RPA, Applications of AI, and The Future of AI have no materials here yet.
+Recommender Systems, Robotics and RPA, and The Future of AI have no materials here yet.
 
 Demos that use Transformers.js must be served over HTTP. They will not run from a `file://` path. To test locally, run `python3 -m http.server 8000` from the repo root.
