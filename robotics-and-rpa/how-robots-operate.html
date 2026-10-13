@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Robots Operate: The Sense, Plan, Act Loop</title>
+<style>
+  body{margin:0;background:#ffffff;color:#000000;font-family:Arial,Helvetica,sans-serif;padding:24px 16px 48px}
+  table{max-width:100%}
+  td{word-break:break-word}
+  a{color:#003366}
+</style>
+</head>
+<body>
+<div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; color: #000000;">
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 16px 20px; font-size: 22px; font-weight: bold; border-bottom: 4px solid #F2A900;">How Robots Operate: The Sense, Plan, Act Loop</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; background-color: #f2f6fa; border: 1px solid #F2A900;">
+<tbody>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.5;">The readings and videos on robotics show you what robots can do: run an obstacle course, move packages in a warehouse, feed someone who cannot use their hands. This page explains how a robot does any of that. Every robot you have seen, no matter how advanced, runs the same three-step cycle underneath. Once you can name the three steps, you can look at any robot and explain what is actually happening instead of just describing what it looks like from the outside.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">The Three Steps</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">Robotics researchers call this cycle Sense, Plan, Act. It repeats continuously while the robot operates, sometimes many times per second. <br><br><b>Sense:</b> The robot collects raw data from the physical world through sensors and turns it into information it can use. <br><br><b>Plan:</b> The robot's control software interprets that data, compares it to a goal, and decides what to do next. <br><br><b>Act:</b> The robot sends commands to its actuators, the parts that produce physical motion, and the action changes the environment. Then the cycle starts over, because that changed environment has to be sensed again.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">Sense: How a Robot Perceives Its Environment</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">Sensors are the robot's only connection to the physical world. A robot cannot act on what it has not sensed. Common sensor types include: <br><br>Cameras, which capture visual data for computer vision systems to process, as covered in Computer Vision and Reinforcement Learning. <br>LIDAR and ultrasonic sensors, which measure distance to nearby objects using light or sound. <br>Force and torque sensors, which detect how much pressure or resistance a robot's arm or gripper is experiencing. <br>Encoders, which track the exact position or rotation of a joint or wheel. <br><br>On its own, a sensor does nothing but collect data. A camera does not know what it is looking at. That interpretation happens in the next step.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">Plan: How a Robot Decides What To Do</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">This is the step where AI usually enters the picture. The robot's control system takes the sensor data and produces a decision. Depending on the robot, that decision comes from one of two general approaches. <br><br>Rule-based control follows preset logic. If the sensor detects an object closer than a set distance, stop. This approach is predictable but cannot adapt to situations the programmer did not anticipate. <br><br>Learned control uses a model trained on data, often machine learning or reinforcement learning, to decide what action is likely to succeed given the current sensor input. This is how a robot like Atlas adjusts its balance mid-jump or how a warehouse robot chooses a path around an obstacle it has never seen before. The model is not reasoning about the situation the way a person would. It is predicting which action, based on patterns in its training, is most likely to keep the robot upright or complete the task. <br><br>Either way, this step produces a specific, physical instruction: move this joint, adjust this speed, grip with this much force.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">Act: How a Robot Moves</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">Actuators convert the control system's decision into physical motion. Motors spin wheels, servos rotate a joint to a precise angle, hydraulic or pneumatic systems generate the force needed to lift heavy loads. This is the only step where the robot actually changes something in the physical world. Everything before this point was data and decision-making.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">Why the Loop Matters</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">A robot that only ran Sense, Plan, Act once would be useless the moment anything changed. What makes a robot adaptive is that the loop repeats. After acting, the robot senses the result of that action, which becomes the input for the next planning step. This is called a feedback loop, and it is what allows a robot to correct a stumble, adjust its grip when an object shifts, or reroute around a person who just walked into its path. A robot that cannot compare its sensed outcome to its intended goal and correct the difference is running open-loop control, and it will fail the moment reality does not match its plan exactly.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">Applying This to What You Have Already Seen</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 14px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">As you go back through the robotics readings and videos, try to name the Sense, Plan, Act cycle in each one. The Amazon warehouse robots sense package locations and obstacles, plan a route, and act by driving to a destination, continuously resensing to avoid collisions. The Boston Dynamics Atlas robot senses its balance and the terrain ahead, plans joint movements using a learned control model, and acts by adjusting its whole body in real time, which lets it recover from a bad landing instead of falling over. The Cornell feeding robot senses the exact position of a person's mouth using two cameras, plans a bite transfer that accounts for involuntary movement, and acts by guiding the utensil the final few centimeters. In every case, the robot is not thinking in the human sense. It runs this cycle fast and continuously, using AI mainly in the planning step to turn sensor data into a decision.</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tbody>
+<tr>
+<td style="background-color: #003366; color: #ffffff; padding: 10px 20px; font-size: 16px; font-weight: bold;">References</td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-size: 13px; line-height: 1.6; border-left: 1px solid #F2A900; border-right: 1px solid #F2A900; border-bottom: 1px solid #F2A900;">
+<p>Carnegie Mellon Robotics Academy. (n.d.). Sense plan act [PDF]. Carnegie Mellon University. <a href="https://www.cmu.edu/roboticsacademy/roboticscurriculum/VEX%20Curriculum/files/spa.pdf" target="_blank" rel="noopener">https://www.cmu.edu/roboticsacademy/roboticscurriculum/VEX%20Curriculum/files/spa.pdf</a><br><br>Wang, J., &amp; Herath, D. (2022). What makes robots? Sensors, actuators, and algorithms. In D. Herath &amp; D. St-Onge (Eds.), <i>Foundations of robotics</i> (pp. 177&#8211;203). Springer. <a href="https://doi.org/10.1007/978-981-19-1983-1_7" target="_blank" rel="noopener">https://doi.org/10.1007/978-981-19-1983-1_7</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<table style="width: 100%; border-collapse: collapse; margin-top: 24px; border-top: 2px solid #F2A900;">
+<tbody>
+<tr>
+<td style="padding: 12px 20px; font-size: 12px; color: #555555; font-style: italic;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>
