@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Systems vs. Human Judgment: Match Them Up</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #F2F6FA;
+    margin: 0;
+    padding: 30px;
+    color: #003366;
+  }
+  h1 {
+    text-align: center;
+    color: #003366;
+    margin-bottom: 4px;
+  }
+  p.subtitle {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  #status {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    min-height: 24px;
+  }
+  .board {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 400px;
+  }
+  .column h2 {
+    text-align: center;
+    font-size: 16px;
+    border-bottom: 3px solid #F2A900;
+    padding-bottom: 6px;
+  }
+  .card {
+    background: white;
+    border: 2px solid #003366;
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .card:hover {
+    background: #eaf1fa;
+  }
+  .card.selected {
+    background: #003366;
+    color: white;
+    border-color: #F2A900;
+  }
+  .card.matched {
+    background: #dff2df;
+    border-color: #3c9a3c;
+    color: #2d6b2d;
+    cursor: default;
+    opacity: 0.7;
+  }
+  .card.wrong {
+    animation: shake 0.4s;
+    background: #fbdada;
+    border-color: #c0392b;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  #resetBtn {
+    display: block;
+    margin: 30px auto 0;
+    background: #003366;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #resetBtn:hover {
+    background: #002244;
+  }
+  #finalMessage {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2d6b2d;
+    margin-top: 20px;
+    min-height: 26px;
+  }
+</style>
+</head>
+<body>
+
+<h1>AI Systems vs. Human Judgment</h1>
+<p class="subtitle">Click one card from each column to match the AI system with the human judgment it replaces.</p>
+<div id="status">Select an AI system to begin.</div>
+
+<div class="board">
+  <div class="column">
+    <h2>AI System</h2>
+    <div id="leftCol"></div>
+  </div>
+  <div class="column">
+    <h2>Human Judgment Being Replaced</h2>
+    <div id="rightCol"></div>
+  </div>
+</div>
+
+<button id="resetBtn">Reset Activity</button>
+<div id="finalMessage"></div>
+
+<script>
+const pairs = [
+  { ai: "Spam filter sorting your inbox", human: "Reading an email and judging if it's a scam" },
+  { ai: "Face ID unlocking a phone", human: "Recognizing a person by looking at their face" },
+  { ai: "Netflix suggesting what to watch next", human: "A friend recommending a show based on your taste" },
+  { ai: "Voice assistant transcribing speech to text", human: "Listening to someone talk and writing it down" },
+  { ai: "AI flagging a tumor in a medical scan", human: "A radiologist reading an X-ray" },
+  { ai: "Customer service chatbot answering questions", human: "A support agent chatting with a customer" },
+  { ai: "Self-driving car detecting a pedestrian", human: "A driver judging distance and braking in time" },
+  { ai: "AI generating an image from a text prompt", human: "An artist painting a picture from a description" }
+];
+
+let leftSelection = null;
+let rightSelection = null;
+let matchedCount = 0;
+
+function shuffle(arr) {
+  return arr.map(v => [Math.random(), v]).sort((a,b) => a[0]-b[0]).map(v => v[1]);
+}
+
+const leftItems = shuffle(pairs.map((p, i) => ({ text: p.ai, id: i })));
+const rightItems = shuffle(pairs.map((p, i) => ({ text: p.human, id: i })));
+
+function render() {
+  const leftCol = document.getElementById('leftCol');
+  const rightCol = document.getElementById('rightCol');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+
+  leftItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.textContent = item.text;
+    div.dataset.id = item.id;
+    div.dataset.side = 'left';
+    if (item.matched) div.classList.add('matched');
+    div.onclick = () => handleClick(item, div, 'left');
+    leftCol.appendChild(div);
+  });
+
+  rightItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.textContent = item.text;
+    div.dataset.id = item.id;
+    div.dataset.side = 'right';
+    if (item.matched) div.classList.add('matched');
+    div.onclick = () => handleClick(item, div, 'right');
+    rightCol.appendChild(div);
+  });
+}
+
+function handleClick(item, el, side) {
+  if (item.matched) return;
+
+  if (side === 'left') {
+    if (leftSelection) leftSelection.el.classList.remove('selected');
+    leftSelection = { item, el };
+    el.classList.add('selected');
+  } else {
+    if (rightSelection) rightSelection.el.classList.remove('selected');
+    rightSelection = { item, el };
+    el.classList.add('selected');
+  }
+
+  document.getElementById('status').textContent = leftSelection && !rightSelection
+    ? "Now pick the matching human judgment."
+    : (!leftSelection && rightSelection ? "Now pick the matching AI system." : "Select an AI system to begin.");
+
+  if (leftSelection && rightSelection) {
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  const status = document.getElementById('status');
+  if (leftSelection.item.id === rightSelection.item.id) {
+    leftSelection.item.matched = true;
+    rightSelection.item.matched = true;
+    leftSelection.el.classList.remove('selected');
+    rightSelection.el.classList.remove('selected');
+    leftSelection.el.classList.add('matched');
+    rightSelection.el.classList.add('matched');
+    matchedCount++;
+    status.textContent = "Correct match!";
+    leftSelection = null;
+    rightSelection = null;
+
+    if (matchedCount === pairs.length) {
+      document.getElementById('finalMessage').textContent = "All matched! Nice work.";
+      status.textContent = "";
+    }
+  } else {
+    leftSelection.el.classList.add('wrong');
+    rightSelection.el.classList.add('wrong');
+    status.textContent = "Not a match, try again.";
+    setTimeout(() => {
+      leftSelection.el.classList.remove('selected', 'wrong');
+      rightSelection.el.classList.remove('selected', 'wrong');
+      leftSelection = null;
+      rightSelection = null;
+      document.getElementById('status').textContent = "Select an AI system to begin.";
+    }, 600);
+  }
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  matchedCount = 0;
+  leftSelection = null;
+  rightSelection = null;
+  document.getElementById('finalMessage').textContent = "";
+  document.getElementById('status').textContent = "Select an AI system to begin.";
+  const newLeft = shuffle(pairs.map((p, i) => ({ text: p.ai, id: i })));
+  const newRight = shuffle(pairs.map((p, i) => ({ text: p.human, id: i })));
+  leftItems.length = 0;
+  rightItems.length = 0;
+  newLeft.forEach(i => leftItems.push(i));
+  newRight.forEach(i => rightItems.push(i));
+  render();
+};
+
+render();
+</script>
+
+</body>
+</html>

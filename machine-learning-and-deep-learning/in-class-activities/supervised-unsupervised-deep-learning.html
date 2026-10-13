@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Supervised, Unsupervised, or Deep Learning?</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #F2F6FA;
+    margin: 0;
+    padding: 30px;
+    color: #003366;
+  }
+  h1 {
+    text-align: center;
+    color: #003366;
+    margin-bottom: 4px;
+  }
+  p.subtitle {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 15px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #status {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    min-height: 24px;
+  }
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 30px;
+    min-height: 50px;
+  }
+  .card {
+    background: white;
+    border: 2px solid #003366;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .card:hover {
+    background: #eaf1fa;
+  }
+  .card.selected {
+    background: #003366;
+    color: white;
+    border-color: #F2A900;
+  }
+  .card.wrong {
+    animation: shake 0.4s;
+    background: #fbdada;
+    border-color: #c0392b;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .bins {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .bin {
+    width: 340px;
+    min-height: 260px;
+    border: 3px dashed #003366;
+    border-radius: 10px;
+    padding: 16px;
+    background: white;
+  }
+  .bin h2 {
+    text-align: center;
+    font-size: 17px;
+    margin-top: 0;
+    border-bottom: 3px solid #F2A900;
+    padding-bottom: 8px;
+  }
+  .bin p.desc {
+    font-size: 13px;
+    text-align: center;
+    margin-top: -6px;
+    margin-bottom: 12px;
+    color: #444;
+  }
+  .bin .dropped {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dropped .card {
+    background: #dff2df;
+    border-color: #3c9a3c;
+    color: #2d6b2d;
+    cursor: default;
+    font-size: 13px;
+  }
+  #resetBtn {
+    display: block;
+    margin: 30px auto 0;
+    background: #003366;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #resetBtn:hover {
+    background: #002244;
+  }
+  #finalMessage {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2d6b2d;
+    margin-top: 20px;
+    min-height: 26px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Supervised, Unsupervised, or Deep Learning?</h1>
+<p class="subtitle">Click an example below, then click the bin where it belongs. Supervised learning trains on labeled data to predict a known outcome. Unsupervised learning finds patterns or groups in data with no labels. Deep learning uses layered neural networks to handle complex, high-dimensional data like images, audio, and text.</p>
+<div id="status">Select an example to begin.</div>
+
+<div class="layout">
+  <div class="pool" id="pool"></div>
+
+  <div class="bins">
+    <div class="bin" id="binSupervised">
+      <h2>Supervised Learning</h2>
+      <p class="desc">Trained on labeled data to predict a known outcome.</p>
+      <div class="dropped" id="droppedSupervised"></div>
+    </div>
+    <div class="bin" id="binUnsupervised">
+      <h2>Unsupervised Learning</h2>
+      <p class="desc">Finds patterns or groups in unlabeled data.</p>
+      <div class="dropped" id="droppedUnsupervised"></div>
+    </div>
+    <div class="bin" id="binDeep">
+      <h2>Deep Learning</h2>
+      <p class="desc">Uses layered neural networks for complex data.</p>
+      <div class="dropped" id="droppedDeep"></div>
+    </div>
+  </div>
+</div>
+
+<button id="resetBtn">Reset Activity</button>
+<div id="finalMessage"></div>
+
+<script>
+const items = [
+  { text: "A spam filter trained on emails already labeled spam or not spam", category: "Supervised" },
+  { text: "A house price predictor trained on past sale prices", category: "Supervised" },
+  { text: "A credit scoring model trained on past loans labeled repaid or defaulted", category: "Supervised" },
+  { text: "A tumor classifier trained on scans labeled by a radiologist", category: "Supervised" },
+  { text: "A retailer grouping shoppers into segments based on purchase habits, with no predefined groups", category: "Unsupervised" },
+  { text: "A bank flagging unusual transactions without being told what 'unusual' looks like", category: "Unsupervised" },
+  { text: "A streaming service clustering viewers by watching behavior with no preset categories", category: "Unsupervised" },
+  { text: "A system grouping news articles into topics without being told the topics in advance", category: "Unsupervised" },
+  { text: "A self-driving car identifying pedestrians and stop signs from camera footage", category: "Deep Learning" },
+  { text: "A voice assistant converting spoken words into text", category: "Deep Learning" },
+  { text: "ChatGPT generating text using a large neural network trained on massive text data", category: "Deep Learning" },
+  { text: "Face ID recognizing your face using a multi-layer neural network", category: "Deep Learning" }
+];
+
+let selected = null;
+let solvedCount = 0;
+
+function shuffle(arr) {
+  return arr.map(v => [Math.random(), v]).sort((a,b) => a[0]-b[0]).map(v => v[1]);
+}
+
+const pool = shuffle(items.map((it, i) => ({ ...it, id: i, placed: false })));
+
+function render() {
+  const poolDiv = document.getElementById('pool');
+  poolDiv.innerHTML = '';
+  pool.filter(it => !it.placed).forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.textContent = it.text;
+    div.onclick = () => selectItem(it, div);
+    poolDiv.appendChild(div);
+  });
+}
+
+function selectItem(item, el) {
+  if (selected) selected.el.classList.remove('selected');
+  selected = { item, el };
+  el.classList.add('selected');
+  document.getElementById('status').textContent = "Now click the bin where it belongs.";
+}
+
+function handleBinClick(category) {
+  const status = document.getElementById('status');
+  if (!selected) {
+    status.textContent = "Pick an example from the list first.";
+    return;
+  }
+  if (selected.item.category === category) {
+    selected.item.placed = true;
+    solvedCount++;
+    const targetId = category === 'Supervised' ? 'droppedSupervised' : (category === 'Unsupervised' ? 'droppedUnsupervised' : 'droppedDeep');
+    const targetDiv = document.getElementById(targetId);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.textContent = selected.item.text;
+    targetDiv.appendChild(card);
+    status.textContent = "Correct!";
+    selected = null;
+    render();
+
+    if (solvedCount === items.length) {
+      document.getElementById('finalMessage').textContent = "All sorted! Nice work.";
+      status.textContent = "";
+    }
+  } else {
+    selected.el.classList.add('wrong');
+    status.textContent = "Not quite, try a different bin.";
+    setTimeout(() => {
+      if (selected) {
+        selected.el.classList.remove('wrong', 'selected');
+        selected = null;
+      }
+      document.getElementById('status').textContent = "Select an example to begin.";
+    }, 600);
+  }
+}
+
+document.getElementById('binSupervised').addEventListener('click', (e) => {
+  if (e.target.closest('.dropped')) return;
+  handleBinClick('Supervised');
+});
+document.getElementById('binUnsupervised').addEventListener('click', (e) => {
+  if (e.target.closest('.dropped')) return;
+  handleBinClick('Unsupervised');
+});
+document.getElementById('binDeep').addEventListener('click', (e) => {
+  if (e.target.closest('.dropped')) return;
+  handleBinClick('Deep Learning');
+});
+
+document.getElementById('resetBtn').onclick = () => {
+  solvedCount = 0;
+  selected = null;
+  document.getElementById('finalMessage').textContent = "";
+  document.getElementById('status').textContent = "Select an example to begin.";
+  document.getElementById('droppedSupervised').innerHTML = '';
+  document.getElementById('droppedUnsupervised').innerHTML = '';
+  document.getElementById('droppedDeep').innerHTML = '';
+  pool.forEach(it => it.placed = false);
+  const reshuffled = shuffle(pool);
+  pool.length = 0;
+  reshuffled.forEach(it => pool.push(it));
+  render();
+};
+
+render();
+</script>
+
+</body>
+</html>

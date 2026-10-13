@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Timeline Challenge — ARIN 310</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --correct: #16a34a;
+            --incorrect: #dc2626;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem 1rem; max-width: 900px; margin: 0 auto; }
+        
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--primary); }
+        .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+        .instructions { background: #eff6ff; padding: 1rem; border-radius: 8px; font-size: 0.9rem; color: #1e40af; text-align: left; }
+
+        .game-container { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+        @media (max-width: 768px) { .game-container { grid-template-columns: 1fr; } }
+
+        .panel-title { font-weight: 700; margin-bottom: 0.75rem; color: var(--muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+
+        .event-pool, .timeline-slots { display: flex; flex-direction: column; gap: 0.5rem; min-height: 400px; }
+        
+        .slot {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .slot.drag-over { border-color: var(--primary); background: #eff6ff; }
+        .slot.filled { border-style: solid; border-color: transparent; height: auto; }
+
+        .event-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            cursor: grab;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .event-card:active { cursor: grabbing; }
+        .event-card.dragging { opacity: 0.4; }
+        .event-card .handle { color: var(--muted); font-size: 1.1rem; pointer-events: none; }
+        .event-card .title { font-weight: 600; font-size: 0.95rem; flex-grow: 1; pointer-events: none; }
+
+        .event-card.correct { border-color: var(--correct); background: #f0fdf4; }
+        .event-card.incorrect { border-color: var(--incorrect); background: #fef2f2; }
+        
+        .year-badge { 
+            display: none; 
+            font-weight: 800; 
+            font-size: 0.8rem; 
+            padding: 0.2rem 0.5rem; 
+            border-radius: 12px; 
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .correct .year-badge { display: inline-block; background: var(--correct); color: white; }
+        .incorrect .year-badge { display: inline-block; background: var(--incorrect); color: white; }
+
+        .debrief-content {
+            display: none;
+            width: 100%;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.88rem;
+            color: #334155;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .game-checked .event-card { cursor: pointer; }
+        .game-checked .event-card.show-details .debrief-content { display: block; }
+        .game-checked .event-card.show-details { 
+            background-color: #f8fafc; 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+        }
+        .game-checked .event-card.show-details .title { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .controls { margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; align-items: center; }
+        button {
+            padding: 0.75rem 1.5rem; border: none; border-radius: 8px;
+            font-weight: 700; font-size: 1rem; cursor: pointer; transition: opacity 0.2s;
+        }
+        button:hover:not(:disabled) { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #check-btn { background: var(--primary); color: white; }
+        #reset-btn { background: #e2e8f0; color: var(--text); }
+        
+        #score-display { text-align: center; margin-top: 1rem; font-weight: 700; min-height: 1.5rem; font-size: 1.1rem; }
+        .hint-text { text-align: center; font-size: 0.85rem; color: var(--primary); margin-top: 0.5rem; display: none; }
+        .game-checked ~ .controls .hint-text { display: block; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🤖 AI Timeline Challenge</h1>
+    <div class="subtitle">ARIN 310 · Background, Introduction, and Definition of AI</div>
+    <div class="instructions">
+        <strong>Instructions:</strong> Drag each event card into the timeline slots on the right, earliest at the top. 
+        When all 13 slots are filled, click <strong>"Check Order"</strong>. After checking, <strong>click any card</strong> to reveal why that moment mattered for managers and professionals.
+    </div>
+</header>
+
+<div class="game-container">
+    <div>
+        <div class="panel-title">Event Pool</div>
+        <div class="event-pool" id="pool"></div>
+    </div>
+    <div>
+        <div class="panel-title">Your Timeline (Earliest → Most Recent)</div>
+        <div class="timeline-slots" id="slots"></div>
+    </div>
+</div>
+
+<div id="score-display"></div>
+<div class="hint-text" id="hint-text">💡 Click any card above to reveal its historical context for your debrief.</div>
+
+<div class="controls">
+    <button id="check-btn" disabled>✅ Check Order</button>
+    <button id="reset-btn">🔄 Reset Challenge</button>
+</div>
+
+<script>
+const EVENTS = [
+    { id: "turing-1936", year: 1936, title: "Alan Turing's Universal Machine", 
+      desc: "Turing formalized the concept of a general-purpose computer. This theoretical foundation made all future AI possible by proving machines could simulate any algorithmic process." },
+    { id: "turing-test-1950", year: 1950, title: "Turing Test / Theseus Mouse", 
+      desc: "Turing asked 'Can machines think?' while Shannon's Theseus mouse demonstrated trial-and-error learning. These established the two enduring AI paradigms: symbolic reasoning vs. adaptive learning." },
+    { id: "dartmouth-1956", year: 1956, title: "Dartmouth Workshop", 
+      desc: "The founding moment of AI as an academic discipline. McCarthy coined 'Artificial Intelligence,' setting expectations that would drive funding—and eventual disappointment—for decades." },
+    { id: "perceptron-1957", year: 1957, title: "The Perceptron", 
+      desc: "Rosenblatt built the first trainable neural network hardware. Early media hype claimed it would walk and talk, illustrating the recurring cycle of AI overpromise that managers must recognize." },
+    { id: "perceptrons-book-1969", year: 1969, title: "Perceptrons (Book Published)", 
+      desc: "Minsky & Papert proved perceptrons couldn't solve XOR. This mathematical critique triggered the FIRST AI Winter by cutting off research funding—a lesson in how technical limitations impact business investment." },
+    { id: "lighthill-1973", year: 1973, title: "Lighthill Report", 
+      desc: "UK government report condemned AI's failure to deliver practical results. Massive funding cuts followed, demonstrating how policy and public perception directly shape AI development cycles." },
+    { id: "xcon-1980", year: 1980, title: "XCON Expert System", 
+      desc: "DEC deployed XCON to configure computer orders, saving $40M/year. This proved AI could deliver measurable ROI, igniting the commercial expert systems boom and showing managers AI's business value." },
+    { id: "backprop-1986", year: 1986, title: "Backpropagation Popularized", 
+      desc: "Rumelhart, Hinton & Williams demonstrated multi-layer networks could learn effectively. This revived connectionism and laid the groundwork for modern deep learning used in today's enterprise AI." },
+    { id: "winter-1987", year: 1987, title: "Second AI Winter Begins", 
+      desc: "Expert system maintenance costs exploded and Lisp machine markets collapsed. DARPA slashed funding again, teaching organizations that brittle, hard-to-maintain AI systems carry significant hidden costs." },
+    { id: "deep-blue-1997", year: 1997, title: "Deep Blue vs. Kasparov", 
+      desc: "IBM's chess computer defeated world champion Garry Kasparov using brute-force search. Symbolic AI reached its zenith, but also revealed its limits: mastery of games didn't translate to real-world business problems." },
+    { id: "alexnet-2012", year: 2012, title: "AlexNet Wins ImageNet", 
+      desc: "GPU-powered deep CNNs crushed competition by 10%+ margin. This marked the true beginning of the Deep Learning era, enabling the computer vision applications now used in manufacturing, healthcare, and retail." },
+    { id: "alphago-2016", year: 2016, title: "AlphaGo Beats Lee Sedol", 
+      desc: "DeepMind combined deep learning with tree search to master Go. Unlike Deep Blue, AlphaGo learned intuition—foreshadowing the flexible, general-purpose AI capabilities entering modern enterprises." },
+    { id: "chatgpt-2022", year: 2022, title: "ChatGPT & DALL-E Released", 
+      desc: "Large Language Models became consumer products overnight. For managers, this shifted AI from a specialized tool to a universal productivity layer, fundamentally changing workforce planning and knowledge work." }
+];
+
+let poolItems = [];
+let slotItems = new Array(13).fill(null);
+let isChecked = false;
+let draggedCard = null;
+let sourceLocation = null;
+
+const poolEl = document.getElementById("pool");
+const slotsEl = document.getElementById("slots");
+const checkBtn = document.getElementById("check-btn");
+const resetBtn = document.getElementById("reset-btn");
+const scoreDisplay = document.getElementById("score-display");
+const hintText = document.getElementById("hint-text");
+
+function init() {
+    createSlots();
+    resetGame();
+    checkBtn.addEventListener("click", checkOrder);
+    resetBtn.addEventListener("click", resetGame);
+}
+
+function createSlots() {
+    slotsEl.innerHTML = "";
+    for (let i = 0; i < 13; i++) {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        slot.dataset.index = i;
+        slot.textContent = "#" + (i + 1);
+        
+        slot.addEventListener("dragover", e => { e.preventDefault(); slot.classList.add("drag-over"); });
+        slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+        slot.addEventListener("drop", e => handleDrop(e, "slot", i));
+        
+        slotsEl.appendChild(slot);
+    }
+}
+
+function resetGame() {
+    isChecked = false;
+    document.body.classList.remove("game-checked");
+    scoreDisplay.textContent = "";
+    hintText.style.display = "none";
+    checkBtn.disabled = true;
+    checkBtn.textContent = "✅ Check Order";
+    
+    poolItems = [...EVENTS].sort(() => Math.random() - 0.5);
+    slotItems = new Array(13).fill(null);
+    
+    renderPool();
+    renderSlots();
+}
+
+function createCardElement(event, location, index) {
+    const card = document.createElement("div");
+    card.className = "event-card";
+    card.draggable = !isChecked;
+    card.dataset.id = event.id;
+    card.dataset.location = location;
+    card.dataset.index = index;
+    
+    card.innerHTML = `
+        <span class="handle">☰</span>
+        <span class="title">${event.title}</span>
+        <span class="year-badge">${event.year}</span>
+        <div class="debrief-content"><strong>${event.year}:</strong> ${event.desc}</div>
+    `;
+    
+    card.addEventListener("dragstart", e => handleDragStart(e, card, location, index));
+    card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+        document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+    });
+    
+    card.addEventListener("click", () => {
+        if (isChecked) {
+            card.classList.toggle("show-details");
+        }
+    });
+    
+    card.addEventListener("touchstart", e => handleTouchStart(e, card, location, index), { passive: false });
+    card.addEventListener("touchmove", handleTouchMove, { passive: false });
+    card.addEventListener("touchend", handleTouchEnd);
+    
+    return card;
+}
+
+function renderPool() {
+    poolEl.innerHTML = "";
+    poolItems.forEach((event, i) => {
+        if (event) poolEl.appendChild(createCardElement(event, "pool", i));
+    });
+}
+
+function renderSlots() {
+    const slots = slotsEl.querySelectorAll(".slot");
+    slots.forEach((slot, i) => {
+        slot.innerHTML = "#" + (i + 1);
+        slot.classList.remove("filled");
+        if (slotItems[i]) {
+            slot.innerHTML = "";
+            slot.classList.add("filled");
+            slot.appendChild(createCardElement(slotItems[i], "slot", i));
+        }
+    });
+    updateCheckButton();
+}
+
+function updateCheckButton() {
+    const filledCount = slotItems.filter(Boolean).length;
+    checkBtn.disabled = filledCount !== 13;
+}
+
+function handleDragStart(e, card, location, index) {
+    if (isChecked) return;
+    draggedCard = card;
+    sourceLocation = location;
+    card.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+}
+
+function handleDrop(e, targetType, targetIndex) {
+    e.preventDefault();
+    if (isChecked || !draggedCard) return;
+    
+    const eventId = draggedCard.dataset.id;
+    const event = EVENTS.find(ev => ev.id === eventId);
+    
+    if (sourceLocation === "pool") {
+        poolItems[parseInt(draggedCard.dataset.index)] = null;
+    } else {
+        slotItems[parseInt(draggedCard.dataset.index)] = null;
+    }
+    
+    if (targetType === "slot") {
+        if (slotItems[targetIndex]) {
+            poolItems.push(slotItems[targetIndex]);
+        }
+        slotItems[targetIndex] = event;
+    } else if (targetType === "pool") {
+        poolItems.push(event);
+    }
+    
+    poolItems = poolItems.filter(Boolean);
+    
+    renderPool();
+    renderSlots();
+    
+    draggedCard = null;
+    sourceLocation = null;
+}
+
+poolEl.addEventListener("dragover", e => { e.preventDefault(); });
+poolEl.addEventListener("drop", e => handleDrop(e, "pool", null));
+
+let touchClone = null;
+let touchCurrentTarget = null;
+
+function handleTouchStart(e, card, location, index) {
+    if (isChecked) return;
+    e.preventDefault();
+    draggedCard = card;
+    sourceLocation = location;
+    card.classList.add("dragging");
+    
+    touchClone = card.cloneNode(true);
+    touchClone.style.position = "fixed";
+    touchClone.style.zIndex = "1000";
+    touchClone.style.width = card.offsetWidth + "px";
+    touchClone.style.opacity = "0.8";
+    touchClone.style.pointerEvents = "none";
+    document.body.appendChild(touchClone);
+    moveClone(e.touches[0]);
+}
+
+function handleTouchMove(e) {
+    if (!touchClone) return;
+    e.preventDefault();
+    moveClone(e.touches[0]);
+    
+    const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    const slot = el?.closest(".slot");
+    const pool = el?.closest(".event-pool");
+    
+    document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+    if (slot) slot.classList.add("drag-over");
+    touchCurrentTarget = slot || (pool ? "pool" : null);
+}
+
+function handleTouchEnd() {
+    if (!draggedCard) return;
+    draggedCard.classList.remove("dragging");
+    if (touchClone) { touchClone.remove(); touchClone = null; }
+    
+    if (touchCurrentTarget) {
+        if (touchCurrentTarget === "pool") {
+            handleDrop({ preventDefault: () => {} }, "pool", null);
+        } else {
+            const idx = parseInt(touchCurrentTarget.dataset.index);
+            handleDrop({ preventDefault: () => {} }, "slot", idx);
+        }
+    }
+    
+    document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+    draggedCard = null;
+    sourceLocation = null;
+    touchCurrentTarget = null;
+}
+
+function moveClone(touch) {
+    if (touchClone) {
+        touchClone.style.left = (touch.clientX - touchClone.offsetWidth / 2) + "px";
+        touchClone.style.top = (touch.clientY - 30) + "px";
+    }
+}
+
+function checkOrder() {
+    if (isChecked) return;
+    isChecked = true;
+    document.body.classList.add("game-checked");
+    
+    const sorted = [...EVENTS].sort((a, b) => a.year - b.year);
+    let correct = 0;
+    
+    const slotCards = slotsEl.querySelectorAll(".event-card");
+    slotCards.forEach((card, i) => {
+        card.draggable = false;
+        if (card.dataset.id === sorted[i].id) {
+            card.classList.add("correct");
+            correct++;
+        } else {
+            card.classList.add("incorrect");
+        }
+    });
+    
+    const pct = Math.round((correct / 13) * 100);
+    let msg = "";
+    if (pct === 100) msg = "🎉 Perfect! You have a strong grasp of AI history.";
+    else if (pct >= 75) msg = "👏 Great job! Review the red items during debrief.";
+    else if (pct >= 50) msg = "📚 Good effort! Use the click-to-reveal notes to study.";
+    else msg = "💪 Keep learning! The revealed timeline is now your study guide.";
+    
+    scoreDisplay.textContent = `${correct}/13 Correct (${pct}%) — ${msg}`;
+    hintText.style.display = "block";
+    checkBtn.disabled = true;
+    checkBtn.textContent = "✔️ Checked";
+    
+    scoreDisplay.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+init();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# ARIN 310: Introduction to Artificial Intelligence
+
+Interactive demos, activities, and review tools for ARIN 310, organized by subject.
+
+Live site: https://cynthialmcginnis.github.io/intro-ai/
+
+| Folder | Contents |
+|---|---|
+| `ai-background-and-definition/` | AI Timeline Challenge |
+| `machine-learning-and-deep-learning/demos/` | Regression, clustering, neural network, and Build a Brain demos |
+| `machine-learning-and-deep-learning/in-class-activities/` | Sorting and matching activities |
+| `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, and other NLP activities |
+| `computer-vision-and-reinforcement-learning/` | Pixel grid, statue, and stages-of-vision demos; Computer Vision flipbook |
+| `course-review/` | ARIN 310 Course Constellation (3D course review map) |
+| `academic-integrity/` | Stand Over Your Own Work (GenAI academic integrity lecture) |
+
+Recommender Systems, Robotics and RPA, Applications of AI, and The Future of AI have no materials here yet.
+
+Demos that use Transformers.js must be served over HTTP. They will not run from a `file://` path. To test locally, run `python3 -m http.server 8000` from the repo root.
