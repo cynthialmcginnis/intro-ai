@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARIN 310: Introduction to Artificial Intelligence</title>
+<title>Introduction to Artificial Intelligence</title>
 <style>
   :root{--navy:#003366;--gold:#F2A900;--light:#F2F6FA;--ink:#1d2733;--muted:#5a6878;--card:#ffffff;--line:#d6e0ea}
   *{box-sizing:border-box}
@@ -30,9 +30,8 @@
 <body>
 <header>
   <div class="wrap">
-    <p class="eyebrow">ARIN 310</p>
     <h1>Introduction to Artificial Intelligence</h1>
-    <p>Interactive demos and activities for each subject in the course. Every tool runs in your browser. Nothing is graded and nothing is stored.</p>
+    <p>Guides, in-class Lab Sprints, and interactive demos for each subject. Every activity asks the same question: how does the machine know?</p>
   </div>
 </header>
 <main class="wrap">
@@ -41,6 +40,8 @@
     <h2>Background, Introduction, and Definition of AI</h2>
     <p class="note">Where AI came from and what the term actually means.</p>
     <ul>
+      <li><a href="ai-background-and-definition/guide.html">Guide: What AI Is, and How It Knows What It Knows</a></li>
+      <li><a href="ai-background-and-definition/lab-sprint.html">In-Class Lab Sprint 1: The Rule, the Dice, and the Learner</a></li>
       <li><a href="ai-background-and-definition/ai-timeline/">AI Timeline Challenge</a></li>
     </ul>
   </section>
@@ -50,6 +51,7 @@
     <p class="note">How models learn from data, from a single line to a layered network.</p>
     <ul>
       <li><a href="machine-learning-and-deep-learning/demos/">Interactive Machine Learning Demos</a>: regression, clustering, neural networks, and Build a Brain</li>
+      <li><a href="machine-learning-and-deep-learning/train-a-model.html">Train a Model</a>: train a small neural network in your browser</li>
       <li><a href="machine-learning-and-deep-learning/in-class-activities/">In-Class Activities</a>: sorting and matching exercises</li>
     </ul>
   </section>
@@ -60,6 +62,7 @@
     <ul>
       <li><a href="nlp-and-generative-ai/">NLP and Generative AI Activities</a>: tokenization, word embeddings, search, and more</li>
       <li><a href="nlp-and-generative-ai/break-a-real-nlp-model.html">Break a Real NLP Model</a></li>
+      <li><a href="nlp-and-generative-ai/how-an-llm-generates-text.html">How an LLM Generates Text</a>: watch a real model pick its next word</li>
     </ul>
   </section>
 
@@ -68,12 +71,18 @@
     <p class="note">How machines see images as numbers, and how agents learn by trial and error.</p>
     <ul>
       <li><a href="computer-vision-and-reinforcement-learning/">Computer Vision Demos</a>: pixel grids, the statue, and the stages of vision</li>
+      <li><a href="computer-vision-and-reinforcement-learning/reinforcement-learning/">Reinforcement Learning Demos</a>: Grid World, slot machines, self-play, and Deep Scan</li>
     </ul>
   </section>
 
   <section>
     <h2>Recommender Systems</h2>
-    <p class="soon">Materials coming to this site.</p>
+    <p class="note">How a service predicts what you will want next, built from real movie ratings.</p>
+    <ul>
+      <li><a href="https://colab.research.google.com/github/cynthialmcginnis/intro-ai/blob/main/recommender-systems/movielens_recommender.ipynb">The Shelf That Rearranges Itself</a>: movie recommender notebook, opens in Google Colab</li>
+      <li><a href="https://huggingface.co/spaces/cymcginnis/your-movie-dna">Your Movie DNA</a>: the finished app, with the code hidden</li>
+      <li><a href="recommender-systems/Inside_the_Recommendation_Engine.png">Inside the Recommendation Engine</a>: one-page diagram</li>
+    </ul>
   </section>
 
   <section>
@@ -97,14 +106,17 @@
 
   <section>
     <h2>The Future of AI</h2>
-    <p class="soon">Materials coming to this site.</p>
+    <p class="note">What an agent is, what it is made of, and what happens when one goes wrong.</p>
+    <ul>
+      <li><a href="future-of-ai/">What Actually Happened at Hugging Face?</a>: interactive flipbook</li>
+    </ul>
   </section>
 
   <section class="extra">
     <h2>Course Review</h2>
     <p class="note">The whole course as a 3D star chart, with concepts, connections, and practice quizzes.</p>
     <ul>
-      <li><a href="course-review/">ARIN 310 Course Constellation</a></li>
+      <li><a href="course-review/">Course Constellation</a></li>
     </ul>
   </section>
 

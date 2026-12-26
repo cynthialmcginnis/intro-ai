@@ -1,21 +1,37 @@
-# ARIN 310: Introduction to Artificial Intelligence
+# Introduction to Artificial Intelligence
 
-Interactive demos, activities, and review tools for ARIN 310, organized by subject.
+Guides, in-class Lab Sprints, and interactive demos for an introductory AI course. The course is written for adults who do not program. Every page asks the same question: how does the machine know?
 
-Live site: https://cynthialmcginnis.github.io/intro-ai/
+**Live site:** https://cynthialmcginnis.github.io/intro-ai/
+
+## What is here
 
 | Folder | Contents |
 |---|---|
-| `ai-background-and-definition/` | AI Timeline Challenge |
-| `machine-learning-and-deep-learning/demos/` | Regression, clustering, neural network, and Build a Brain demos |
-| `machine-learning-and-deep-learning/in-class-activities/` | Sorting and matching activities |
-| `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, and other NLP activities |
-| `computer-vision-and-reinforcement-learning/` | Pixel grid, statue, and stages-of-vision demos; Computer Vision flipbook |
-| `robotics-and-rpa/` | How Robots Operate (Sense, Plan, Act), reading resources, and video resources |
-| `applications-of-ai/` | Hiding in Plain Sight flipbook and Bank of America case study flipbook |
-| `course-review/` | ARIN 310 Course Constellation (3D course review map) |
-| `academic-integrity/` | Stand Over Your Own Work (GenAI academic integrity lecture) |
+| `ai-background-and-definition/` | Guide, Lab Sprint 1, AI Timeline Challenge |
+| `machine-learning-and-deep-learning/` | Regression, clustering, neural network, and Build a Brain demos; Train a Model; sorting and matching activities |
+| `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, How an LLM Generates Text, and more |
+| `computer-vision-and-reinforcement-learning/` | Pixel and stages-of-vision demos, Computer Vision flipbook, and four reinforcement learning demos |
+| `recommender-systems/` | Movie recommender notebook with its data |
+| `robotics-and-rpa/` | How Robots Operate (Sense, Plan, Act), reading resources, video resources |
+| `applications-of-ai/` | Hiding in Plain Sight and Bank of America flipbooks |
+| `future-of-ai/` | Flipbook on agents |
+| `course-review/` | Course Constellation, a 3D review map |
+| `academic-integrity/` | Stand Over Your Own Work, a lecture on GenAI and academic integrity |
 
-Recommender Systems and The Future of AI have no materials here yet.
+`COURSE-NOTES.md` holds the build rules and shows which Guides and Lab Sprints are finished.
 
-Demos that use Transformers.js must be served over HTTP. They will not run from a `file://` path. To test locally, run `python3 -m http.server 8000` from the repo root.
+## Two kinds of pages
+
+- **Guides** use inline styles and no JavaScript, so they can be pasted into a learning management system.
+- **Lab Sprints and demos** need JavaScript. Link to them. Do not paste them.
+
+## Running it on your own computer
+
+Demos that load a real model will not run from a `file://` path. From the main folder, run `python3 -m http.server 8000` and open http://localhost:8000.
+
+## Data credit
+
+The movie ratings come from the MovieLens data set. Harper, F. M., & Konstan, J. A. (2015). The MovieLens datasets: History and context. *ACM Transactions on Interactive Intelligent Systems, 5*(4), Article 19. https://doi.org/10.1145/2827872
+
+Created by Cynthia McGinnis.

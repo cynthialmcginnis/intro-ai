@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Class Lab Sprint 1: The Rule, the Dice, and the Learner</title>
+<style>
+:root{--navy:#003366;--gold:#F2A900;--light:#F2F6FA;--ink:#1d2733;--muted:#4f5d6c;--line:#cfdae5;--good:#1b6b3a;--bad:#a12a1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold);padding:28px 0 24px}
+header p{margin:0;max-width:680px;color:#e6edf5}
+header .kick{font-size:14px;color:#cfdbe8;margin-bottom:4px}
+h1{margin:0 0 10px;font-size:30px;line-height:1.2;text-wrap:balance}
+h2{margin:0 0 8px;font-size:22px;color:var(--navy);line-height:1.25}
+h3{margin:22px 0 6px;font-size:17px;color:var(--navy)}
+p{margin:0 0 12px}
+main{padding:20px 0 40px}
+section{scroll-margin-top:64px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px 20px;margin:0 0 18px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
+nav a{white-space:nowrap;color:var(--navy);text-decoration:none;font-size:14px;font-weight:bold;padding:10px;border-radius:6px}
+nav a:hover{background:var(--light)}
+nav a.done::after{content:" \2713";color:var(--good)}
+label.q{display:block;font-weight:bold;margin:16px 0 6px}
+textarea,input[type=text],input[type=number],select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #8496a8;border-radius:6px;padding:10px}
+textarea{min-height:84px;resize:vertical}
+input[type=number]{width:120px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:bold 16px Arial,Helvetica,sans-serif;color:#fff;background:var(--navy);border:2px solid var(--navy);border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.alt{background:#fff;color:var(--navy)}
+button:disabled{background:#e4e9ee;border-color:#c3ccd5;color:#5d6873;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.lab{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.board{width:100%;display:block}
+.board text{font-family:Arial,Helvetica,sans-serif}
+.say{background:var(--light);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;min-height:50px}
+.say.good{border-color:var(--good)}.say.bad{border-color:var(--bad)}
+.need{color:var(--muted);font-size:14px;margin:4px 0 0}
+.math{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff}
+.prio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prio label{font-size:14px;font-weight:bold}
+.modes{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0 0 14px}
+.modes legend{font-weight:bold;margin-bottom:6px;padding:0}
+.modes label{border:1px solid #8496a8;border-radius:6px;padding:10px 14px;cursor:pointer}
+.alone .g,body:not(.alone) .a{display:none}
+#sheet{display:none}
+footer{color:var(--muted);font-size:14px;padding:0 0 32px}
+@media(max-width:760px){.lab{grid-template-columns:1fr}section{padding:18px 14px}h1{font-size:25px}}
+@page{margin:18mm}
+@media print{
+ body{background:#fff;font-size:12pt}
+ header,nav,main,footer{display:none!important}
+ #sheet{display:block}
+ #sheet h1{font-size:18pt;color:#000}#sheet h2{font-size:13pt;color:#000;margin:14pt 0 4pt;break-after:avoid}
+ #sheet .qa{break-inside:avoid;margin:0 0 9pt}#sheet .ans{white-space:pre-wrap;margin:2pt 0 0;border-left:2pt solid #888;padding-left:8pt}
+ #sheet th{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kick">Introduction to AI: Background and Definition of AI</p>
+<h1>In-Class Lab Sprint 1: The Rule, the Dice, and the Learner</h1>
+<p>Send a robot through a maze three ways: by a rule you write, by pure chance, and by learning from its own results. Then change the maze and see what survives.</p>
+</div></header>
+<nav aria-label="Sprint steps"><div class="wrap">
+<a href="#s0">Start</a><a href="#s1" data-s="1">1. Rule</a><a href="#s2" data-s="2">2. Dice</a><a href="#s3" data-s="3">3. Learner</a><a href="#s4" data-s="4">4. New maze</a><a href="#s5" data-s="5">5. Explain</a><a href="#s6">Save</a>
+</div></nav>
+<main class="wrap">
+
+<section id="s0">
+<h2>Start here</h2>
+<fieldset class="modes"><legend>How are you doing this sprint?</legend>
+<label><input type="radio" name="mode" value="group" checked> With my group in class</label>
+<label><input type="radio" name="mode" value="alone"> On my own</label></fieldset>
+<p class="g">One person shares the screen and runs the robot. Everyone predicts out loud before each run. Trade drivers at every step. Plan on about 60 minutes.</p>
+<p class="a">Do every step in order and write your prediction before each run. Plan on about 60 minutes. Your answers save in this browser, so you can stop and come back on the same device.</p>
+<label class="q" for="names"><span class="g">Names of everyone in your group</span><span class="a">Your name</span></label>
+<input type="text" id="names" data-k="names" autocomplete="off">
+<div class="lab"><div id="b0"></div><div>
+<h3 style="margin-top:0">The data</h3>
+<p>This is Maze 1. The robot starts at A8 and has to reach H1. Dark squares are walls. The robot moves one square at a time: up, down, left, or right. The shortest path takes 14 moves.</p>
+<h3>The question</h3>
+<p><strong>How does the robot know which way to go?</strong></p>
+<p>You will answer that three times, and the answer will be different each time.</p>
+</div></div>
+</section>
+
+<section id="s1" data-step="1">
+<h2>1. The rule: you decide everything</h2>
+<p>Put the four directions in order. At every square the robot tries your first choice. If a wall or the edge blocks it, the robot tries your second choice, and so on. It follows the order exactly, even when a better move is obvious to you.</p>
+<div class="lab"><div id="b1"></div><div>
+<div class="prio" id="prio"></div>
+<label class="q" for="p1">Predict first: will your rule reach H1? Say why.</label>
+<textarea id="p1" data-k="p1"></textarea>
+<div class="row"><button id="runRule">Run my rule</button></div>
+<p class="need" id="n1">Write your prediction to unlock the robot.</p>
+<div class="say" id="o1" aria-live="polite">Your result will appear here. You can change the order and run again as often as you like.</div>
+</div></div>
+<label class="q" for="q1">What does your rule know about this maze? What did you know that the robot did not?</label>
+<textarea id="q1" data-k="q1"></textarea>
+</section>
+
+<section id="s2" data-step="2">
+<h2>2. The dice: nobody decides anything</h2>
+<p>Now throw out the rule. At every square the robot picks a direction at random. Each of the four has the same 1 in 4 chance. If it hits a wall, it stays put and loses the move. It gets 200 moves, then it stops.</p>
+<div class="lab"><div id="b2"></div><div>
+<label class="q" for="p2" style="margin-top:0">Predict first: out of 100 tries, how many will reach H1?</label>
+<input type="number" id="p2" data-k="p2" min="0" max="100" inputmode="numeric">
+<div class="row"><button id="dice1">Run one try</button><button id="dice100" class="alt">Run 100 tries</button></div>
+<p class="need" id="n2">Write your prediction to unlock the robot.</p>
+<div class="say" id="o2" aria-live="polite">Run one try at least three times before you run 100.</div>
+<div id="hist"></div>
+</div></div>
+<label class="q" for="q2">You ran the same maze again and got a different result. What changed, and what did not? Did the robot get better with practice?</label>
+<textarea id="q2" data-k="q2"></textarea>
+</section>
+
+<section id="s3" data-step="3">
+<h2>3. The learner: results change the numbers</h2>
+<p>This robot starts out as lost as the dice. The difference is that it keeps score. Every square holds four numbers, one for each direction. After every move, the robot adjusts one number based on what just happened. Next time, it picks the direction with the highest number. One move in ten it still tries a random direction, so it keeps exploring.</p>
+<p>Points: reaching H1 earns 100. Every ordinary move costs 1. Hitting a wall costs 5.</p>
+<div class="lab"><div id="b3"></div><div>
+<label class="q" for="p3" style="margin-top:0">Predict first: how many tries until it finds a path close to 14 moves?</label>
+<textarea id="p3" data-k="p3" style="min-height:60px"></textarea>
+<div class="row"><button id="lr1">Watch 1 try</button><button id="lr10" class="alt">Do 10 tries</button><button id="lr50" class="alt">Do 50 tries</button></div>
+<p class="need" id="n3">Write your prediction to unlock the robot.</p>
+<div class="say" id="o3" aria-live="polite">All the numbers start at 0. The robot knows nothing yet.</div>
+<div id="curve"></div>
+</div></div>
+<h3>Look inside</h3>
+<p>Each arrow shows the direction with the highest number at that square. Darker blue means a higher number. Select any square to see all four of its numbers.</p>
+<div class="say" id="inside" aria-live="polite">Select a square on the maze above.</div>
+<div class="say math" id="arith">After the first try, the arithmetic for its last move will appear here.</div>
+<label class="q" for="q3">Pick one square. What did its numbers look like after the first try, and what do they look like after 50 or more? Who chose the path the robot takes now?</label>
+<textarea id="q3" data-k="q3"></textarea>
+</section>
+
+<section id="s4" data-step="4">
+<h2>4. The new maze: what breaks?</h2>
+<p>The walls moved. This is Maze 2. It has the same start, the same goal, and a shortest path of 14 moves. Send both robots in exactly as they are: your rule from step 1, and the learner with everything it learned in step 3. Learning is switched off for this test.</p>
+<div class="lab"><div id="b4"></div><div>
+<label class="q" for="p4" style="margin-top:0">Predict first: which robot gets through Maze 2? Why?</label>
+<textarea id="p4" data-k="p4"></textarea>
+<div class="row"><button id="t4rule">Test my rule</button><button id="t4learn" class="alt">Test the learner</button></div>
+<p class="need" id="n4">Write your prediction to unlock the robots.</p>
+<div class="say" id="o4" aria-live="polite">Run both tests.</div>
+</div></div>
+<h3>Now repair each one</h3>
+<p><strong>The rule:</strong> go back to step 1, change the order, and test again here. Try at least three different orders.</p>
+<p><strong>The learner:</strong> switch learning back on and let it practice on Maze 2. Then test it.</p>
+<div class="row"><button id="t4train" class="alt" disabled>Practice 50 tries on Maze 2</button></div>
+<p class="need" id="n4b">Run both tests first.</p>
+<label class="q" for="q4">Who did the repair work for the rule? Who did it for the learner? What did each repair cost?</label>
+<textarea id="q4" data-k="q4"></textarea>
+</section>
+
+<section id="s5" data-step="5">
+<h2>5. Explain it without the robot</h2>
+<p>Answer these from your own understanding. Nothing on this page gives you the answer.</p>
+<label class="q" for="q5">Name one system at work or at home that follows fixed rules, and one that learned from data. How can you tell which is which?</label>
+<textarea id="q5" data-k="q5"></textarea>
+<label class="q" for="q6">A smoke alarm and a spam filter: which one should follow a fixed rule, and which one should learn? Say what goes wrong if you swap them.</label>
+<textarea id="q6" data-k="q6"></textarea>
+<label class="q" for="q7">Finish this sentence for a coworker who has never taken this course: "A machine learned something when..."</label>
+<textarea id="q7" data-k="q7"></textarea>
+<p class="g"><strong>Before you save:</strong> read your sentence to another group and listen to theirs. If theirs says something yours leaves out, revise yours.</p>
+<h3>You just rebuilt a piece of history</h3>
+<p>In 1950 Claude Shannon built Theseus, a mouse that solved a maze by trial and error and remembered the way. Its memory sat in switches under the floor, not in the mouse. When Shannon moved the walls, Theseus had to learn the new layout. Your learner has the same limit.</p>
+<p>Your learner is not a copy of Frank Rosenblatt's perceptron. The perceptron learned from labeled examples, such as cards marked on the left or the right. What they share is the idea that changed the field: compare the result to the goal, then adjust the numbers. The method you used here is called reinforcement learning, and you will come back to it later in the course.</p>
+</section>
+
+<section id="s6">
+<h2>Save and submit</h2>
+<div class="say" id="left" aria-live="polite"></div>
+<div class="row"><button id="save">Save my answers as a PDF</button><button id="clear" class="alt">Clear everything</button></div>
+<p>In the print window, choose <strong>Save as PDF</strong>. Your answers and robot results print on a clean sheet. Submit that PDF where your instructor tells you.</p>
+<p id="sure" hidden><strong>This erases every answer and result on this device.</strong> <button id="yes">Erase it all</button> <button id="no" class="alt">Keep my work</button></p>
+</section>
+</main>
+<footer class="wrap">Created by Cynthia McGinnis. Drafted with the assistance of an AI tool (Claude, Anthropic), then reviewed and finalized by the instructor. Your answers stay in this browser and are not sent anywhere.</footer>
+<div id="sheet"></div>
+
+<script>
+(function(){
+"use strict";
+var N=8,CAP=200,START=[0,7],GOAL=[7,0],KEY="lab-sprint-1";
+var DIR=[["Up",0,-1,"\u2191"],["Right",1,0,"\u2192"],["Down",0,1,"\u2193"],["Left",-1,0,"\u2190"]];
+function walls(s){var o={};s.split(" ").forEach(function(c){o[(c.charCodeAt(0)-65)+","+(c[1]-1)]=1});return o}
+var M1=walls("C3 C4 C5 F5 F6 D7"),M2=walls("H4 E3 B7 D4 B5 E5 C8 G1 H6 C2 E4");
+function open(m,x,y){return x>=0&&y>=0&&x<N&&y<N&&!m[x+","+y]}
+function name(x,y){return String.fromCharCode(65+x)+(y+1)}
+function atGoal(x,y){return x===GOAL[0]&&y===GOAL[1]}
+var $=function(i){return document.getElementById(i)};
+var fresh=function(){return{a:{},mode:"group",order:[1,2,0,3],rule:[],dice:[],d100:null,Q:{},tries:[],Q2:null,tries2:[],t4r:[],t4l:[]}};
+var st=fresh();
+try{var old=JSON.parse(localStorage.getItem(KEY));if(old&&old.a)st=Object.assign(fresh(),old)}catch(e){}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- boards ---------- */
+var NS="http://www.w3.org/2000/svg",C=46,O=24;
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function Board(id,m,pick){
+  var s=el("svg",{viewBox:"0 0 "+(O+N*C+2)+" "+(O+N*C+2),"class":"board",role:"img","aria-label":"Eight by eight maze. Start A8, goal H1. Walls at "+Object.keys(m).map(function(k){k=k.split(",");return name(+k[0],+k[1])}).join(", ")},$(id));
+  this.m=m;this.sq={};this.svg=s;var i,x,y,self=this;
+  for(i=0;i<N;i++){el("text",{x:O+i*C+C/2,y:16,"text-anchor":"middle","font-size":14,fill:"#4f5d6c"},s).textContent=String.fromCharCode(65+i);el("text",{x:10,y:O+i*C+C/2+5,"text-anchor":"middle","font-size":14,fill:"#4f5d6c"},s).textContent=i+1}
+  for(y=0;y<N;y++)for(x=0;x<N;x++){
+    var w=m[x+","+y],r=el("rect",{x:O+x*C,y:O+y*C,width:C,height:C,fill:w?"#24384d":"#fff",stroke:"#9fb0c0"},s);
+    var t=el("text",{x:O+x*C+C/2,y:O+y*C+C/2+7,"text-anchor":"middle","font-size":20,fill:"#003366","pointer-events":"none"},s);
+    this.sq[x+","+y]=[r,t];
+    if(pick&&!w&&!atGoal(x,y))(function(x,y,r,t){r.style.cursor="pointer";r.setAttribute("tabindex","0");r.setAttribute("role","button");r.setAttribute("aria-label","Show numbers for square "+name(x,y));
+      var f=function(){pick(x,y)};r.addEventListener("click",f);r.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})})(x,y,r,t);
+  }
+  el("text",{x:O+GOAL[0]*C+C/2,y:O+GOAL[1]*C+C/2+5,"text-anchor":"middle","font-size":13,"font-weight":"bold",fill:"#1b6b3a"},s).textContent="GOAL";
+  this.path=el("polyline",{fill:"none",stroke:"#F2A900","stroke-width":5,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.85,"pointer-events":"none"},s);
+  this.bot=el("circle",{r:12,fill:"#F2A900",stroke:"#003366","stroke-width":3,"pointer-events":"none"},s);
+  this.show([START]);
+}
+Board.prototype.xy=function(p){return[O+p[0]*C+C/2,O+p[1]*C+C/2]};
+Board.prototype.show=function(ps){var self=this;this.path.setAttribute("points",ps.map(function(p){return self.xy(p).join(",")}).join(" "));var e=this.xy(ps[ps.length-1]);this.bot.setAttribute("cx",e[0]);this.bot.setAttribute("cy",e[1])};
+Board.prototype.play=function(ps,done){
+  var self=this,i=0,total=Math.min(5000,ps.length*170),t0=null;
+  if(still||document.hidden){this.show(ps);done();return}
+  (function f(t){if(t0===null)t0=t;i=Math.min(ps.length,1+Math.floor((t-t0)/total*ps.length));self.show(ps.slice(0,i));if(i<ps.length)requestAnimationFrame(f);else done()})(performance.now());
+};
+Board.prototype.values=function(Q){for(var k in this.sq){if(this.m[k])continue;var v=Q&&Q[k],b=v?Math.max.apply(0,v):0,known=v&&v.some(function(n){return n!==0});
+  var a=known?Math.max(0,Math.min(1,b/100)):0;this.sq[k][0].setAttribute("fill",known&&b>0?"rgb("+[255-a*115,255-a*70,255-a*20].map(Math.round).join(",")+")":"#fff");
+  this.sq[k][1].textContent=known&&k!==GOAL.join(",")?DIR[v.indexOf(b)][3]:""}};
+
+/* ---------- three robots ---------- */
+function runRule(m,ord){var x=START[0],y=START[1],ps=[[x,y]],seen={};
+  while(!atGoal(x,y)){var k=x+","+y;if(seen[k])return{ok:false,ps:ps,at:name(x,y)};seen[k]=1;
+    for(var i=0;i<4;i++){var d=DIR[ord[i]];if(open(m,x+d[1],y+d[2])){x+=d[1];y+=d[2];break}}ps.push([x,y])}
+  return{ok:true,ps:ps}}
+function runDice(m){var x=START[0],y=START[1],ps=[[x,y]];
+  for(var i=1;i<=CAP;i++){var d=DIR[Math.floor(Math.random()*4)];if(open(m,x+d[1],y+d[2])){x+=d[1];y+=d[2]}ps.push([x,y]);if(atGoal(x,y))return{ok:true,ps:ps,n:i}}
+  return{ok:false,ps:ps,n:CAP}}
+function cell(Q,x,y){var k=x+","+y;return Q[k]||(Q[k]=[0,0,0,0])}
+function runLearner(m,Q,learn){var x=START[0],y=START[1],ps=[[x,y]],last=null;
+  for(var i=1;i<=CAP;i++){
+    var v=cell(Q,x,y),best=Math.max.apply(0,v),c=[0,1,2,3].filter(function(j){return v[j]===best}),a=c[Math.floor(Math.random()*c.length)];
+    if(learn&&Math.random()<.1)a=Math.floor(Math.random()*4);
+    var nx=x+DIR[a][1],ny=y+DIR[a][2],r=-1,hit=false;
+    if(!open(m,nx,ny)){nx=x;ny=y;r=-5;hit=true}
+    var g=atGoal(nx,ny);if(g)r=100;
+    if(learn){var next=g?0:Math.max.apply(0,cell(Q,nx,ny)),was=v[a],target=r+.9*next;v[a]=was+.5*(target-was);
+      last={sq:name(x,y),dir:DIR[a][0].toLowerCase(),to:name(nx,ny),hit:hit,goal:g,r:r,next:next,was:was,target:target,now:v[a]}}
+    x=nx;y=ny;ps.push([x,y]);if(g)return{ok:true,ps:ps,n:i,last:last}}
+  return{ok:false,ps:ps,n:CAP,last:last}}
+function f1(n){n=Math.round(n*10)/10;return(Object.is(n,-0)?0:n)+""}
+function words(o){return o.map(function(i){return DIR[i][0].toLowerCase()}).join(", then ")}
+
+/* ---------- page ---------- */
+var sel=null;
+function pick(x,y){sel=[x,y];inside()}
+var B0=new Board("b0",M1),B1=new Board("b1",M1),B2=new Board("b2",M1),B3=new Board("b3",M1,pick),B4=new Board("b4",M2);
+function say(id,t,k){var e=$(id);e.textContent=t;e.className="say"+(k?" "+k:"")+(id==="arith"?" math":"")}
+function inside(){if(!sel)return;var v=st.Q[sel.join(",")]||[0,0,0,0];
+  say("inside","Square "+name(sel[0],sel[1])+": "+DIR.map(function(d,i){return d[0].toLowerCase()+" "+f1(v[i])}).join(", ")+". "+(v.every(function(n){return n===v[0]})?"All four are tied, so the robot would pick at random.":"The robot would go "+DIR[v.indexOf(Math.max.apply(0,v))][0].toLowerCase()+"."))}
+var busy=false;
+function has(k){return String(st.a[k]||"").trim().length>0}
+function gates(){
+  [["p1",["runRule"],"n1"],["p2",["dice1","dice100"],"n2"],["p3",["lr1","lr10","lr50"],"n3"],["p4",["t4rule","t4learn"],"n4"]].forEach(function(g){var ok=has(g[0]);g[1].forEach(function(b){$(b).disabled=!ok||busy});$(g[2]).hidden=ok});
+  if(has("p4")&&!st.tries.length){$("t4learn").disabled=true;$("n4").hidden=false;$("n4").textContent="Train the learner in step 3 before you test it here."}else $("n4").textContent="Write your prediction to unlock the robots.";
+  var both=st.t4r.length&&st.t4l.length;$("t4train").disabled=!both||busy;$("n4b").hidden=!!both;
+  progress()}
+var NEED=[["names","Start: your name"],["p1","Step 1: prediction"],["q1","Step 1: question"],["p2","Step 2: prediction"],["q2","Step 2: question"],["p3","Step 3: prediction"],["q3","Step 3: question"],["p4","Step 4: prediction"],["q4","Step 4: question"],["q5","Step 5: two systems"],["q6","Step 5: smoke alarm and spam filter"],["q7","Step 5: sentence"]];
+function runs(){var m=[];if(!st.rule.length)m.push("Step 1: run your rule");if(st.dice.length<3)m.push("Step 2: run at least three single tries");if(!st.d100)m.push("Step 2: run 100 tries");if(st.tries.length<50)m.push("Step 3: train at least 50 tries");if(!st.t4r.length||!st.t4l.length)m.push("Step 4: test both robots");if(!st.tries2.length)m.push("Step 4: let the learner practice on Maze 2");return m}
+function progress(){var miss=NEED.filter(function(n){return!has(n[0])}).map(function(n){return n[1]}).concat(runs());
+  $("left").textContent=miss.length?"Still to do ("+miss.length+"): "+miss.join("; ")+".":"Everything is complete. Save your PDF.";
+  document.querySelectorAll("nav a[data-s]").forEach(function(a){a.classList.toggle("done",!miss.some(function(t){return t.indexOf("Step "+a.dataset.s)===0}))})}
+function lock(b){busy=b;gates()}
+
+/* rule order pickers: choosing one swaps, so the order is always valid */
+function drawOrder(){var h=$("prio");h.textContent="";["First try","Second","Third","Last"].forEach(function(t,i){
+  var l=document.createElement("label"),s=document.createElement("select");l.textContent=t;DIR.forEach(function(d,j){var o=new Option(d[0],j);if(st.order[i]===j)o.selected=true;s.add(o)});
+  s.addEventListener("change",function(){var n=+s.value,at=st.order.indexOf(n);st.order[at]=st.order[i];st.order[i]=n;keep();drawOrder();h.querySelectorAll("select")[i].focus()});l.appendChild(s);h.appendChild(l)})}
+$("runRule").onclick=function(){var o=st.order.slice(),r=runRule(M1,o);lock(true);B1.play(r.ps,function(){
+  st.rule.push({o:o,ok:r.ok,n:r.ps.length-1});keep();lock(false);
+  say("o1",r.ok?"Reached H1 in "+(r.ps.length-1)+" moves. Run the same rule again and you will get the same path every time.":"Stuck. The robot came back to "+r.at+", a square it had already visited. A fixed rule makes the same choice there every time, so it will loop forever.",r.ok?"good":"bad")})};
+$("dice1").onclick=function(){var r=runDice(M1);lock(true);B2.play(r.ps,function(){st.dice.push(r.ok?r.n:0);keep();lock(false);
+  say("o2","Try "+st.dice.length+": "+(r.ok?"reached H1 in "+r.n+" moves.":"did not reach H1 in 200 moves.")+" Your tries so far: "+st.dice.slice(-8).map(function(n){return n||"not reached"}).join(", ")+".")})};
+$("dice100").onclick=function(){var b=[0,0,0,0,0];for(var i=0;i<100;i++){var r=runDice(M1);b[r.ok?Math.floor((r.n-1)/50):4]++}st.d100=b;keep();hist();gates();
+  say("o2",(100-b[4])+" of 100 tries reached H1. You predicted "+st.a.p2+".")};
+function hist(){var h=$("hist");h.textContent="";var b=st.d100;if(!b)return;var L=["1 to 50","51 to 100","101 to 150","151 to 200","Not reached"],mx=Math.max.apply(0,b)||1;
+  var s=el("svg",{viewBox:"0 0 400 170",width:"100%",role:"img","aria-label":"Moves needed in 100 tries: "+L.map(function(l,i){return l+", "+b[i]}).join("; ")},h);
+  el("text",{x:0,y:14,"font-size":14,fill:"#1d2733"},s).textContent="Moves needed, 100 tries";
+  b.forEach(function(v,i){var y=28+i*28;el("text",{x:0,y:y+15,"font-size":14,fill:"#1d2733"},s).textContent=L[i];el("rect",{x:92,y:y,width:Math.max(1,v/mx*255),height:20,fill:i===4?"#7b8894":"#003366"},s);el("text",{x:98+v/mx*255,y:y+15,"font-size":14,fill:"#1d2733"},s).textContent=v})}
+function curve(){var h=$("curve");h.textContent="";var t=st.tries;if(t.length<2)return;var w=360/t.length;
+  var s=el("svg",{viewBox:"0 0 400 176",width:"100%",role:"img","aria-label":"Moves used on each try. First try "+t[0]+", latest try "+t[t.length-1]},h);
+  el("text",{x:0,y:14,"font-size":14,fill:"#1d2733"},s).textContent="Moves used on each try";
+  [0,100,200].forEach(function(v){var y=146-v*.6;el("line",{x1:32,x2:396,y1:y,y2:y,stroke:"#cfdae5"},s);el("text",{x:27,y:y+5,"font-size":13,"text-anchor":"end",fill:"#4f5d6c"},s).textContent=v});
+  t.forEach(function(v,i){el("rect",{x:34+i*w,y:146-v*.6,width:Math.max(.6,w*.8),height:v*.6,fill:"#003366"},s)});
+  var y=146-14*.6;el("line",{x1:32,x2:396,y1:y,y2:y,stroke:"#F2A900","stroke-width":2.5},s);
+  el("text",{x:32,y:167,"font-size":13,fill:"#4f5d6c"},s).textContent="Try 1";el("text",{x:396,y:167,"font-size":13,"text-anchor":"end",fill:"#4f5d6c"},s).textContent="Try "+t.length+" (gold line: 14 moves)"}
+function arith(l){if(!l)return;say("arith","Last move of that try: at "+l.sq+" the robot went "+l.dir+(l.hit?" and hit a wall":" to "+l.to)+". It earned "+l.r+(l.goal?".":", plus 90% of the best number at "+l.to+" ("+f1(l.next)+").")+" That makes "+f1(l.target)+". The old number was "+f1(l.was)+". The new number is halfway between them: "+f1(l.now)+".")}
+function train(n){var r;for(var i=0;i<n;i++){r=runLearner(M1,st.Q,true);st.tries.push(r.n)}return r}
+function afterTrain(r){keep();B3.values(st.Q);curve();inside();arith(r.last);gates();
+  say("o3","Tries so far: "+st.tries.length+". Latest try: "+(r.ok?r.n+" moves.":"did not reach H1 in 200 moves.")+(r.ok&&r.n>14&&st.tries.length>40?" It still takes a random move about one time in ten, so it will not hit 14 every time.":""))}
+$("lr1").onclick=function(){var r=train(1);lock(true);B3.play(r.ps,function(){busy=false;afterTrain(r)})};
+$("lr10").onclick=function(){var r=train(10);B3.show(r.ps);afterTrain(r)};
+$("lr50").onclick=function(){var r=train(50);B3.show(r.ps);afterTrain(r)};
+$("t4rule").onclick=function(){var o=st.order.slice(),r=runRule(M2,o);lock(true);B4.values(null);B4.play(r.ps,function(){st.t4r.push({o:o,ok:r.ok,n:r.ps.length-1});keep();lock(false);
+  var d={};st.t4r.forEach(function(t){d[t.o.join("")]=1});var n=Object.keys(d).length;
+  say("o4","Your rule ("+words(o)+"): "+(r.ok?"reached H1 in "+(r.ps.length-1)+" moves.":"stuck in a loop at "+r.at+".")+(n>=3?" You have tried "+n+" orders. There are only 24 possible orders, and none of them solves Maze 2. A person would have to invent a better kind of rule.":""),r.ok?"good":"bad")})};
+$("t4learn").onclick=function(){var re=!!st.Q2,Q=JSON.parse(JSON.stringify(st.Q2||st.Q)),r=runLearner(M2,Q,false);lock(true);B4.values(re?st.Q2:st.Q);
+  var ps=r.ok?r.ps:r.ps.slice(0,45);B4.play(ps,function(){st.t4l.push({re:re,ok:r.ok,n:r.n,tr:re?st.tries2.length:st.tries.length});keep();lock(false);
+  say("o4",(re?"The learner, after "+st.tries2.length+" practice tries on Maze 2: ":"The learner, using only what it learned on Maze 1: ")+(r.ok?"reached H1 in "+r.n+" moves.":"did not reach H1."+(re?" Give it more practice and test again.":" Its numbers describe the old walls.")),r.ok?"good":"bad")})};
+$("t4train").onclick=function(){if(!st.Q2)st.Q2=JSON.parse(JSON.stringify(st.Q));var r;for(var i=0;i<50;i++){r=runLearner(M2,st.Q2,true);st.tries2.push(r.n)}keep();B4.values(st.Q2);B4.show(r.ps);gates();
+  say("o4","The learner has now practiced "+st.tries2.length+" tries on Maze 2. It started from its Maze 1 numbers and corrected them. Nobody rewrote anything. Test it now.")};
+
+/* answers, mode, save */
+document.querySelectorAll("[data-k]").forEach(function(e){e.value=st.a[e.dataset.k]||"";e.addEventListener("input",function(){st.a[e.dataset.k]=e.value;keep();gates()})});
+function mode(){document.body.classList.toggle("alone",st.mode==="alone")}
+document.querySelectorAll("[name=mode]").forEach(function(r){r.checked=r.value===st.mode;r.addEventListener("change",function(){st.mode=r.value;keep();mode()})});
+function sheet(){var h=$("sheet");h.textContent="";function add(t,x,c,p){var e=document.createElement(t);e.textContent=x;if(c)e.className=c;(p||h).appendChild(e);return e}
+  add("h1","In-Class Lab Sprint 1: The Rule, the Dice, and the Learner");add("p",(st.mode==="alone"?"Name: ":"Group: ")+(st.a.names||"(blank)"));add("p","Completed "+(st.mode==="alone"?"individually":"with a group")+". Saved "+new Date().toLocaleDateString()+".");
+  add("h2","Robot results");var t=add("table","");function tr(a,b){var r=add("tr","",0,t);add("td",a,0,r);add("td",b,0,r)}
+  tr("Rule on Maze 1",st.rule.length?st.rule.slice(-6).map(function(r){return words(r.o)+": "+(r.ok?r.n+" moves":"stuck")}).join("; "):"Not run");
+  tr("Dice, single tries",st.dice.length?st.dice.slice(-10).map(function(n){return n||"not reached"}).join(", "):"Not run");
+  tr("Dice, 100 tries",st.d100?(100-st.d100[4])+" reached H1":"Not run");
+  tr("Learner on Maze 1",st.tries.length?st.tries.length+" tries. First: "+st.tries[0]+" moves. Latest: "+st.tries[st.tries.length-1]+" moves.":"Not run");
+  tr("Rule on Maze 2",st.t4r.length?st.t4r.slice(-6).map(function(r){return words(r.o)+": "+(r.ok?r.n+" moves":"stuck")}).join("; "):"Not run");
+  tr("Learner on Maze 2",st.t4l.length?st.t4l.slice(-6).map(function(r){return(r.re?"after "+r.tr+" practice tries: ":"Maze 1 numbers only: ")+(r.ok?r.n+" moves":"not reached")}).join("; "):"Not run");
+  add("h2","Answers");document.querySelectorAll("[data-k]").forEach(function(e){if(e.dataset.k==="names")return;var q=add("div","","qa");add("strong",document.querySelector('label[for="'+e.id+'"]').textContent,0,q);add("p",st.a[e.dataset.k]||"(no answer)","ans",q)})}
+window.addEventListener("beforeprint",sheet);
+$("save").onclick=function(){sheet();window.print()};
+$("clear").onclick=function(){$("sure").hidden=false;$("no").focus()};
+$("no").onclick=function(){$("sure").hidden=true;$("clear").focus()};
+$("yes").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.hash="";location.reload()};
+
+drawOrder();mode();if(st.d100)hist();if(st.tries.length){B3.values(st.Q);curve();say("o3","Tries so far: "+st.tries.length+". Latest try: "+st.tries[st.tries.length-1]+" moves.")}if(st.Q2)B4.values(st.Q2);gates();
+})();
+</script>
+</body>
+</html>

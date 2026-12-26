@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ARIN 310 Course Constellation</title>
+<title>Course Constellation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=JetBrains+Mono:wght@500&display=swap">
@@ -136,10 +136,10 @@ textarea{width:100%;min-height:96px;background:var(--ink-2);border:1px solid var
 </style>
 </head>
 <body>
-<canvas id="stage" tabindex="0" aria-label="3D map of ARIN 310. Topics rise from foundations at the bottom to the future at the top. Concepts orbit each topic. Use the topic list and review panel to reach every item by keyboard. Arrow keys rotate, plus and minus zoom."></canvas>
+<canvas id="stage" tabindex="0" aria-label="3D map of the course. Topics rise from foundations at the bottom to the future at the top. Concepts orbit each topic. Use the topic list and review panel to reach every item by keyboard. Arrow keys rotate, plus and minus zoom."></canvas>
 
 <header class="top">
-  <div class="brand"><span class="eyebrow">ARIN 310 · Course review</span><h1>Course Constellation</h1></div>
+  <div class="brand"><span class="eyebrow">Course review</span><h1>Course Constellation</h1></div>
   <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke-width="2"/><path d="M11 11l4 4" stroke-width="2"/></svg>
     <input id="q" type="search" placeholder="Find a concept, like overfitting" aria-label="Search concepts"></label>
   <div class="tools">
@@ -422,7 +422,7 @@ function setBody(crumb,html){$('crumb').textContent=crumb;$('dbody').innerHTML=h
 
 function viewHelp(){
   setBody('How to use',`<h2>How to use the Course Constellation</h2>
-  <p class="lede">This map reviews all eight topics of ARIN 310. Each large colored star is a topic. The small stars circling it are that topic's concepts. This is a study tool. Nothing here is graded.</p>
+  <p class="lede">This map reviews all eight topics of the course. Each large colored star is a topic. The small stars circling it are that topic's concepts. This is a study tool. Nothing here is graded.</p>
   <h3>Move around the map</h3>
   <div class="key"><b>Rotate</b><span>Click and drag the map. On a phone or tablet, drag with one finger.</span>
   <b>Zoom</b><span>Scroll your mouse wheel, or pinch on a touch screen.</span>
@@ -454,7 +454,7 @@ function viewHelp(){
   <p>To keep your work or move it to another device, open <strong>Overview</strong> and select <strong>Export progress</strong>. This saves a small file. On the other device, select <strong>Import progress</strong> and choose that file. Nothing is sent to your instructor.</p>
   <div class="row" style="margin-top:16px"><button class="btn primary" data-go="unit:0">Start with Background, Introduction, and Definition of AI</button><button class="btn" data-go="overview">Go to the overview</button></div>`)}
 function viewOverview(){
-  setBody('Overview',`<h2>Fly through ARIN 310</h2>
+  setBody('Overview',`<h2>Fly through the course</h2>
   <p class="lede">The whole course as one star chart. Rotate it, open a topic, and follow the lines that tie ideas together across topics.</p>
   <p><button class="tag" data-go="help">New here? Read how to use the map</button></p>
   <div class="key"><b>Height</b><span>Order in the course. The history of AI sits at the bottom, the future of AI at the top.</span>
@@ -510,12 +510,12 @@ $('dbody').addEventListener('click',e=>{const b=e.target.closest('[data-go],[dat
   const a=b.dataset.act;
   if(a==='mark'){const id=b.dataset.id;state.reviewed[id]=!state.reviewed[id];save();b.textContent=state.reviewed[id]?'Reviewed ✓ (undo)':'Mark as reviewed';b.classList.toggle('primary',!state.reviewed[id]);if(state.reviewed[id])toast('Marked reviewed')}
   else if(a==='ans'){state.answers[b.dataset.i+'-'+b.dataset.j]=+b.dataset.k;save();const y=$('dbody').scrollTop;viewQuiz(+b.dataset.i);$('dbody').scrollTop=y}
-  else if(a==='export'){const blob=new Blob([JSON.stringify({course:'ARIN310',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download='ARIN310-review-progress.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Progress file saved')}
+  else if(a==='export'){const blob=new Blob([JSON.stringify({course:'intro-ai',version:1,savedAt:new Date().toISOString(),state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download='course-review-progress.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Progress file saved')}
   else if(a==='import'){$('file').click()}
   else if(a==='reset'){if(!resetArmed){resetArmed=true;b.textContent='Click again to erase all progress';setTimeout(()=>{resetArmed=false;if(document.body.contains(b))b.textContent='Reset'},4000)}else{resetArmed=false;state={reviewed:{},notes:{},answers:{}};save();viewOverview();toast('Progress cleared')}}});
-$('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f)return;const p=JSON.parse(await f.text());if(p.course!=='ARIN310'||!p.state)throw 0;const s=p.state,v={reviewed:{},notes:{},answers:{}};
+$('file').addEventListener('change',async()=>{try{const f=$('file').files[0];if(!f)return;const p=JSON.parse(await f.text());if(!['intro-ai','ARIN310'].includes(p.course)||!p.state)throw 0;const s=p.state,v={reviewed:{},notes:{},answers:{}};
   U.forEach((u,i)=>{u.concepts.forEach(c=>{if(s.reviewed&&s.reviewed[c.id]===true)v.reviewed[c.id]=true;if(s.notes&&typeof s.notes[c.id]==='string')v.notes[c.id]=s.notes[c.id]});u.quiz.forEach((q,j)=>{const x=s.answers&&s.answers[i+'-'+j];if(Number.isInteger(x)&&x>=0&&x<q[1].length)v.answers[i+'-'+j]=x})});
-  state=v;save();go('overview',false);toast('Progress imported')}catch(e){toast('That file is not an ARIN 310 progress file.')}finally{$('file').value=''}});
+  state=v;save();go('overview',false);toast('Progress imported')}catch(e){toast('That file is not a progress file from this course.')}finally{$('file').value=''}});
 
 /* Top bar and legend */
 $('legend').innerHTML='<span class="cap">Topics · bottom to top</span>'+U.map((u,i)=>`<button class="chip" data-u="${i}" style="--c:${COLORS[i]}"><span class="dot"></span><span>${i+1}</span><span class="nm">${esc(short(i).split(',')[0].replace(/ and .*/,''))}</span><span class="n"></span></button>`).join('');
