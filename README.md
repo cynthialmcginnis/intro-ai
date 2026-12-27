@@ -9,7 +9,7 @@ Guides, in-class Lab Sprints, and interactive demos for an introductory AI cours
 | Folder | Contents |
 |---|---|
 | `ai-background-and-definition/` | Guide, Lab Sprint 1, AI Timeline Challenge |
-| `machine-learning-and-deep-learning/` | Regression, clustering, neural network, and Build a Brain demos; Train a Model; sorting and matching activities |
+| `machine-learning-and-deep-learning/` | Guide, Lab Sprint 2, regression, clustering, neural network, and Build a Brain demos; Train a Model; sorting and matching activities |
 | `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, How an LLM Generates Text, and more |
 | `computer-vision-and-reinforcement-learning/` | Pixel and stages-of-vision demos, Computer Vision flipbook, and four reinforcement learning demos |
 | `recommender-systems/` | Movie recommender notebook with its data |

@@ -7,7 +7,7 @@ Read this before building or changing a page.
 | Subject | Guide | Lab Sprint | Lab Sprint built on |
 |---|---|---|---|
 | 1. Background and definition of AI | Done | Done | The maze: a rule, dice, and a learner |
-| 2. Machine learning and deep learning | To build | To build | Build a Brain (proposed) |
+| 2. Machine learning and deep learning | Done | Done | Four generator models, from do-nothing to too big |
 | 3. NLP and generative AI | To build | To build | How an LLM Generates Text (proposed) |
 | 4. Computer vision and reinforcement learning | To build | To build | The Slot Machines (proposed) |
 | 5. Recommender systems | To build | To build | The movie recommender (proposed) |
