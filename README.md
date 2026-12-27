@@ -34,4 +34,6 @@ Demos that load a real model will not run from a `file://` path. From the main f
 
 The movie ratings come from the MovieLens data set. Harper, F. M., & Konstan, J. A. (2015). The MovieLens datasets: History and context. *ACM Transactions on Interactive Intelligent Systems, 5*(4), Article 19. https://doi.org/10.1145/2827872
 
-Created by Cynthia McGinnis.
+## Copyright
+
+Copyright (c) 2026 Cynthia McGinnis. All rights reserved. You may view these pages and use them through the links. You may not copy, republish, or sell them without written permission. The MovieLens data and any outside libraries belong to their owners and keep their own terms.
