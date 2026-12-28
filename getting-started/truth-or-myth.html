@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 0 Quiz: Truth or Myth</title>
+<style>
+:root{--navy:#003366;--gold:#F2A900;--light:#F2F6FA;--ink:#1f2a35;--mute:#51606f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Arial,Helvetica,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+header{background:var(--navy);color:#fff;padding:20px 24px;border-bottom:4px solid var(--gold)}
+h1{margin:0;font-size:26px;line-height:1.2}header p{margin:6px 0 0;color:#dbe7f2}
+h2{color:var(--navy);font-size:21px;margin:22px 0 10px}h2:focus{outline:none}
+button{font:inherit;font-weight:bold;cursor:pointer;border-radius:6px;min-height:48px;padding:10px 22px;border:2px solid var(--navy);background:var(--navy);color:#fff}
+button.line{background:#fff;color:var(--navy)}button:hover:not([disabled]){background:#0a4a86;color:#fff}
+:is(button,input):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{font-weight:bold;display:block;margin:14px 0 4px}
+input{font:inherit;width:100%;max-width:420px;padding:10px 12px;border:2px solid #8ea3b7;border-radius:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.track{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:20px 0 6px}.track i{height:10px;background:#d5dfe9;border-radius:2px}.track i.right{background:#1d6b3a}.track i.miss{background:var(--gold)}.track i.now{outline:3px solid var(--navy)}
+.small{font-size:15px;color:var(--mute);margin:0}
+.st{background:var(--light);border-left:5px solid var(--gold);padding:22px 24px;font-size:22px;line-height:1.4;margin:16px 0;min-height:128px;display:flex;align-items:center;text-wrap:pretty}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick button{min-height:64px;font-size:20px}
+.pick button[disabled]{cursor:default;opacity:.45;background:#fff;color:var(--navy)}.pick button.mine{opacity:1;background:var(--navy);color:#fff}
+.why{border:2px solid;border-radius:6px;padding:16px 20px;margin:16px 0}.why.right{border-color:#1d6b3a;background:#eaf5ee}.why.miss{border-color:#b98000;background:#fff7e3}.why b{font-size:19px}.why p{margin:6px 0 0}
+.score{font-size:46px;font-weight:bold;color:var(--navy);line-height:1.1;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}th{background:var(--navy);color:#fff;text-align:left;padding:8px}td{border-bottom:1px solid #d0dae4;padding:8px;vertical-align:top}tr.miss td{background:#fff7e3}
+.err{color:#9a3412;font-weight:bold;margin:8px 0 0}
+@media(max-width:520px){.st{font-size:19px;padding:16px}.track{gap:2px}h1{font-size:22px}table,tbody,tr,td{display:block}thead{display:none}tr{padding:10px 0;border-bottom:2px solid #d0dae4}tr.miss{background:#fff7e3;padding:10px}td{border:0;padding:2px 0}td:nth-child(1){font-weight:bold;color:var(--mute)}td:nth-child(3)::before{content:'You said: '}td:nth-child(4)::before{content:'Answer: '}}
+@media print{.np{display:none!important}main{padding:0;max-width:none}header{background:none;color:#000;padding:0 0 8px}header p{color:#333}th{background:none;color:#000;border-bottom:2px solid #000}tr{break-inside:avoid}body{font-size:12pt}table{font-size:9pt;margin:8px 0}td,th{padding:4px 6px}.score{font-size:24pt}tr.miss td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Week 0 Quiz: Truth or Myth</h1><p>What Is AI? ARIN 310: Introduction to Artificial Intelligence</p></header>
+<div id="app"></div>
+<p class="small" style="border-top:1px solid #d9d9d9;padding-top:10px;margin-top:28px">This document was drafted with the assistance of an AI tool (Claude, Anthropic) and reviewed and finalized by me before posting.</p>
+</main>
+<script>
+'use strict';
+const Q=[["AI is essentially the same thing as robots.", 0, "AI is a broader field that includes search algorithms, natural language processing, and more. Robots are just one possible application."], ["Machine learning lets systems improve at a task by learning from data, rather than being explicitly programmed for every scenario.", 1, "This is the core idea behind machine learning. The system infers patterns from data instead of following only hand-coded rules."], ["Today's AI systems will likely surpass human intelligence in every domain within the next year or two.", 0, "Artificial General Intelligence (AGI), meaning AI that matches human-level reasoning across all domains, remains theoretical. Current systems are narrow AI, built for specific tasks."], ["AI chatbots can sometimes “hallucinate,” which means confidently stating false information as if it were fact.", 1, "Because chatbots generate text based on patterns rather than verified knowledge, they can produce fluent-sounding answers that are simply wrong."], ["Because AI is just math and code, it is automatically free of human bias.", 0, "AI systems can inherit and even amplify biases present in their training data or in decisions made by their designers."], ["AI-generated images and videos (deepfakes) can now look nearly indistinguishable from real photos and video.", 1, "Generative AI has advanced to the point where synthetic media can closely mimic real photography and video, raising real concerns about misinformation."], ["AI is expected to fully replace all human jobs in the near future.", 0, "AI can automate specific tasks, but jobs requiring emotional intelligence, creativity, and complex human judgment are much harder to replace."], ["Voice-cloning AI can convincingly imitate a real person's voice using just a few seconds of audio.", 1, "Modern voice synthesis models need very little sample audio to generate a convincing clone, which is why voice-based scams have become a real concern."], ["The Turing Test was designed to measure whether a machine's behavior in conversation is indistinguishable from a human's.", 1, "Proposed by Alan Turing, the test doesn't check if a machine is “truly” intelligent, only whether it can convincingly imitate human conversation."], ["Artificial intelligence is a brand-new technology that didn't really exist before tools like ChatGPT.", 0, "AI research dates back to the 1950s. Tools like ChatGPT are recent, highly visible applications of decades of underlying research."], ["Many streaming and social media platforms use AI recommendation algorithms to decide what content you see next.", 1, "Services like Netflix, Spotify, and social media feeds rely heavily on AI-driven recommender systems to personalize content and keep users engaged."], ["If you use a free AI chatbot or app, your conversations may be used to help train or improve the company's models.", 1, "Many free consumer AI tools reserve the right to use conversation data for training or improvement. It's worth checking a service's specific terms."], ["AI is mostly limited to tech products. It isn't really involved in decisions like hiring, loan approvals, or medical diagnoses.", 0, "AI is already used today to help screen job applicants, assess loan applications, and support medical diagnostic decisions."], ["Self-driving cars available today can safely operate in any city or weather condition without any human oversight.", 0, "Current self-driving systems still have real limitations around weather, unusual road conditions, and edge cases, and most require some form of human oversight."], ["AI translation tools are already good enough to fully replace professional human translators in every context.", 0, "AI translation has improved dramatically, but it still struggles with nuance, cultural context, and specialized or high-stakes material."], ["Once an AI model is trained, it never needs to be updated, retrained, or corrected.", 0, "Models can become outdated as the world changes (“data drift”) and often need retraining or fine-tuning to stay accurate and relevant."], ["AI systems today can genuinely experience emotions the same way humans do.", 0, "AI can recognize and even simulate emotional language, but it does not have subjective feelings or consciousness the way humans do."], ["AI can misunderstand context and produce biased or incorrect outputs, because it processes patterns in data rather than truly comprehending meaning.", 1, "AI doesn't “understand” text or speech the way humans do. It recognizes statistical patterns, which is why it can fail in ways a human wouldn't."], ["Many companies now use AI to screen job applications and resumes before a human recruiter ever sees them.", 1, "Applicant Tracking Systems increasingly use AI to filter and rank resumes early in the hiring pipeline."], ["Artificial General Intelligence (AGI), meaning AI as capable as a human across every domain, already exists and is in wide use today.", 0, "All AI in common use today, including chatbots, recommendation engines, and image recognition, is narrow AI, built for specific tasks. AGI remains a research goal, not a deployed reality."]],KEY='week0-truth-or-myth',$=q=>document.querySelector(q),W=['Myth','Truth'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={name:'',a:[],at:-1,date:''};
+try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&Array.isArray(t.a))S=t}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const score=()=>S.a.filter((x,i)=>x===Q[i][1]).length;
+const track=()=>`<div class="track np" aria-hidden="true">${Q.map((q,i)=>`<i class="${i<S.a.length?(S.a[i]===q[1]?'right':'miss'):''}${i===S.at?' now':''}"></i>`).join('')}</div>`;
+function start(){
+ $('#app').innerHTML=`<h2>What do you believe about AI?</h2><p>Read each statement and decide whether it is <b>Truth</b> or <b>Myth</b>. There are 20. After each one, you will see the answer and why.</p><p><b>There is no penalty for guessing.</b> This quiz brings out common ideas about AI before we start the course. Do not look anything up. Go with what you think today.</p><label for="nm">Your name</label><input id="nm" autocomplete="name" value="${esc(S.name)}"><div id="er" role="alert"></div><div class="row"><button id="go">Start</button></div>`;
+ const go=()=>{const v=$('#nm').value.trim();if(!v){$('#er').innerHTML='<p class="err">Type your name so it prints on your results.</p>';$('#nm').focus();return}S.name=v;S.at=0;save();ask()};$('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function ask(){
+ const i=S.at,q=Q[i],done=S.a[i]!==undefined;
+ $('#app').innerHTML=track()+`<h2 class="small" tabindex="-1" id="hd" style="font-size:16px">Statement ${i+1} of ${Q.length}</h2><div class="st"><span>${esc(q[0])}</span></div><div class="pick"><button class="line" data-v="1">Truth</button><button class="line" data-v="0">Myth</button></div><div id="why" aria-live="polite"></div>`;
+ const show=()=>{const m=S.a[i],ok=m===q[1];document.querySelectorAll('.pick button').forEach(b=>{b.disabled=true;if(+b.dataset.v===m)b.classList.add('mine')});
+  $('#why').innerHTML=`<div class="why ${ok?'right':'miss'}"><b>${ok?'Yes. ':''}It is ${q[1]?'the truth':'a myth'}.</b><p>${esc(q[2])}</p></div><div class="row"><button id="nx">${i<Q.length-1?'Next statement':'See my results'}</button></div>`;
+  $('#nx').onclick=()=>{if(i<Q.length-1){S.at++;save();ask()}else{S.at=Q.length;S.date=new Date().toLocaleDateString();save();results()}}};
+ document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{S.a[i]=+b.dataset.v;save();const t=$('.track');if(t)t.outerHTML=track();show();$('#nx').focus({preventScroll:true});$('#nx').scrollIntoView({block:'nearest'})});
+ if(done)show();else $('#hd').focus({preventScroll:true});scrollTo(0,0);
+}
+function results(){
+ const n=score(),miss=Q.length-n;
+ $('#app').innerHTML=`<h2 tabindex="-1" id="hd">Your results</h2><p style="margin:0"><b>Name:</b> ${esc(S.name)}<br><b>Date:</b> ${esc(S.date)}</p><p class="score">${n} of ${Q.length}</p><p>${miss?`You were surprised by ${miss} of them. Those are the shaded rows. Look at them again before our first class.`:'None of them fooled you. Read the reasons again before our first class. Can you explain them to someone else?'}</p><div class="row np"><button id="pr">Save as PDF</button><button class="line" id="ag">Take it again</button></div><p class="small np">Your print window opens. Choose <b>Save as PDF</b> as the printer.</p>
+ <table><thead><tr><th>#</th><th>Statement</th><th>You said</th><th>Answer</th><th>Why</th></tr></thead><tbody>${Q.map((q,i)=>`<tr class="${S.a[i]===q[1]?'':'miss'}"><td>${i+1}</td><td>${esc(q[0])}</td><td>${W[S.a[i]]}${S.a[i]===q[1]?'':' <b>(missed)</b>'}</td><td><b>${W[q[1]]}</b></td><td>${esc(q[2])}</td></tr>`).join('')}</tbody></table>`;
+ $('#pr').onclick=()=>print();$('#ag').onclick=()=>{const b=$('#ag');if(b.dataset.s){S={name:S.name,a:[],at:-1,date:''};save();start()}else{b.dataset.s=1;b.textContent='Erase my answers and start over'}};$('#hd').focus({preventScroll:true});scrollTo(0,0);
+}
+S.at<0?start():S.at>=Q.length?results():ask();
+</script>
+</body>
+</html>
