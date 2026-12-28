@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escape the Lab: Teach the Machine</title>
+<title>Escape the Lab: A History of AI</title>
 <style>
 :root{--navy:#003366;--deep:#071a2e;--gold:#F2A900;--light:#F2F6FA;--ink:#1b2733;--mute:#51606f;--line:#c9d6e2;--ok:#1d6b3a;--okbg:#e6f4ea;--no:#9a3412;--nobg:#fff1e6}
 *{box-sizing:border-box}
@@ -107,22 +107,18 @@ textarea{min-height:96px;resize:vertical}
 <script>
 'use strict';
 /* ---------- state ---------- */
-const KEY='escape-the-lab-v2';
-const fresh=()=>({name:'',step:0,tries:[0,0,0,0,0],a:{},p:{phase:0,t:[],sub:0,pass:1,row:0,w:[0,0,0],log:[],errs:0},x:{w:[1,1,0],seen:[],best:0,ran:0},ice:{},pick:[],layer:0,layerSeen:[],written:['','',''],done:''});
+const KEY='escape-the-lab-v3';
+const fresh=()=>({name:'',step:0,tries:[0,0,0,0,0],a:{},ice:{},k:{},order:[],written:['','',''],done:''});
 let S=fresh();
-try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.p)S=Object.assign(fresh(),t)}catch(e){}
+try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.a)S=Object.assign(fresh(),t)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=(q,r=document)=>r.querySelector(q);
 const n=v=>String(v).replace('-','\u2212');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const CASES=[[0,0],[0,1],[1,0],[1,1]];
-const DOOR=[0,1,1,1], HALL=[0,1,1,0];
-const sumOf=(w,c)=>w[0]*c[0]+w[1]*c[1]+w[2];
-const fire=s=>s>0?1:0;
-const learn=(w,c,e)=>[w[0]+e*c[0],w[1]+e*c[1],w[2]+e];
 const LOCKS=[
- ['1950','The Typewriter'],['1958','The Learning Machine'],['1969','The Hallway Light'],['1973','The Frozen Cabinet'],['2012','The Exit Door']];
+ ['1950','The Typewriter'],['1956','The Chalkboard'],['1973','The Frozen Cabinet'],['1997','The Chessboard'],['2012','The Exit Door']];
 
+const EV=[['Turing asks how to judge a machine','Turing\'s game'],['A summer project gives AI its name','AI gets its name'],['A report says AI broke its promises, and the money leaves','AI winter'],['A computer beats the world chess champion','Deep Blue wins'],['AlexNet wins an image contest','AlexNet wins'],['ChatGPT is released to the public','ChatGPT']];
 /* ---------- 3D room ---------- */
 let G=null;            // null when WebGL is not available. Every puzzle still works.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -160,7 +156,7 @@ function room(){
   if(i===1||i===4){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.002}
   const s=board(g,2.2,.62,i===4?0:-1.95,3.36,.02);g.userData.sign=s;});
  // spare wall: the question of the course
- board(walls[3],5,1.6,0,2.2,.02,200).draw((k,W,H)=>{text(k,'How does',W/2,H*.27,92,'#F2A900');text(k,'the machine know?',W/2,H*.68,92,'#fff')});
+ board(walls[3],5,1.6,0,2.2,.02,200).draw((k,W,H)=>{text(k,'How did',W/2,H*.27,92,'#F2A900');text(k,'we get here?',W/2,H*.68,92,'#fff')});
 
  // 1950 desk and typewriter
  {const g=st[0];box(g,3,.09,1.1,M.wood,0,.95,.75);[-1.35,1.35].forEach(x=>[.35,1.15].forEach(z=>box(g,.09,.92,.09,M.wood,x,.46,z)));
@@ -170,43 +166,34 @@ function room(){
   cyl(g,.14,.03,M.brass,-1.15,1.01,.6);cyl(g,.015,.5,M.brass,-1.15,1.26,.6);const sh=cyl(g,.09,.16,mat(0x1e6b4a,{emissive:0x0c3a26}),-1.15,1.53,.6,28,.2);sh.castShadow=false;
   const s=board(g,2.6,1,0,2.35,.02);s.draw((k,W,H)=>{k.fillStyle='#f6f1e3';k.fillRect(0,0,W,H);text(k,'Judge: Add 34957 to 70764.',30,62,38,'#222','bold','left');text(k,'(about 30 seconds go by)',30,112,30,'#555','italic','left');text(k,'Reply: 105621',30,162,38,'#222','bold','left');text(k,'Is this reply right?',30,218,34,'#a3261a','bold','left')});}
 
- // a perceptron wired on a board. Lamps, dials, needle and wires all show the live numbers.
- function machine(g,y0,labels){
-  const p=new T.Group();p.position.set(0,y0,0);g.add(p);box(p,5.2,2.15,.12,M.dark,0,0,.1);box(p,5.3,.05,.16,M.trim,0,1.09,.1);box(p,5.3,.05,.16,M.trim,0,-1.09,.1);
-  const lamp=(x,y,r)=>{const m=mat(0x24303c,{roughness:.35});const l=add(p,new T.SphereGeometry(r,28,18),m,x,y,.22);const c=cyl(p,r*1.15,.08,M.brass,x,y,.17);c.rotation.x=Math.PI/2;return m};
-  const ys=[.62,0,-.62],inl=[lamp(-2.1,.62,.17),lamp(-2.1,0,.17)];
-  const wires=[],wire=(x1,y1,x2,y2)=>{const m=mat(0x3a4a5a,{roughness:.4});const L=Math.hypot(x2-x1,y2-y1),o=box(p,L,.035,.03,m,(x1+x2)/2,(y1+y2)/2,.18);o.rotation.z=Math.atan2(y2-y1,x2-x1);wires.push(m)};
-  wire(-1.9,.62,-1.05,.62);wire(-1.9,0,-1.05,0);ys.forEach(y=>wire(-.4,y,.35,y*.35));wire(1.15,0,1.75,0);
-  const dials=ys.map(y=>{const d=new T.Group();d.position.set(-.72,y,.2);p.add(d);const c=cyl(d,.24,.1,M.brass,0,0,0,36);c.rotation.x=Math.PI/2;box(d,.035,.18,.03,M.dark,0,.12,.06);return d});
-  const face=cyl(p,.42,.06,mat(0xa89c7c),.75,0,.19,48);face.rotation.x=Math.PI/2;const nd=new T.Group();nd.position.set(.75,0,.25);p.add(nd);box(nd,.04,.34,.02,mat(0x7a0f0a),0,.15,0);cyl(p,.045,.05,M.dark,.75,0,.25).rotation.x=Math.PI/2;
-  const out=lamp(2.1,0,.27),pt=new T.PointLight(0xffc95a,0,4);pt.position.set(2.1,0,.7);p.add(pt);
-  const s=board(p,5.2,2.15,0,0,.163,200);s.o.renderOrder=2;
-  const cur={r:[0,0,0],n:0};
-  return{set(c,w,show,hideOut){const sm=sumOf(w,c),o=hideOut?0:fire(sm);
-    const on=(m,v,col)=>{m.emissive.setHex(v?col:0);m.emissiveIntensity=v?1.3:0};
-    c.forEach((v,i)=>{on(inl[i],v&&show,0xffc14a);on(wires[i],v&&show,0xffc14a)});
-    [w[0]*c[0],w[1]*c[1],w[2]].forEach((v,i)=>on(wires[2+i],v!==0&&show,v>0?0x4fc07a:0xe0603c));
-    on(wires[5],o&&show,0xffc14a);on(out,o&&show,0xffb52e);pt.intensity=o&&show?1.2:0;
-    cur.tr=w.map(v=>-v*.55);cur.tn=show?-Math.max(-4,Math.min(4,sm))*.34:0;
-    s.draw((k,W)=>{const X=x=>(x+2.6)*200,Y=y=>(1.075-y)*200;const f=30;
-      labels.forEach((l,i)=>text(k,l+' = '+(show?c[i]:'?'),X(-2.1),Y(ys[i]-.29),f,'#dbe7f2'));
-      ['dial','dial','bias'].forEach((l,i)=>text(k,l+' = '+n(w[i]),X(-1.36),Y(ys[i]+.13),f,'#F2C24a'));
-      text(k,'sum = '+(show?n(sm):'?'),X(.75),Y(-.57),f+4,'#fff');text(k,'output = '+(show&&!hideOut?o:'?'),X(2.05),Y(-.45),f+4,'#fff')})},
-   tick(d){const q=reduce?1:Math.min(1,d*5);dials.forEach((g,i)=>g.rotation.z+=((cur.tr?cur.tr[i]:0)-g.rotation.z)*q);nd.rotation.z+=((cur.tn||0)-nd.rotation.z)*q}}}
- const m58=machine(st[1],1.95,['badge','fire']);box(st[1],5.2,.75,.5,M.wood,0,.4,.3);
- const m69=machine(st[2],1.95,['switch 1','switch 2']);
- {const g=st[2];box(g,1.5,.8,.6,M.wood,1.7,.4,.35);const bk=box(g,.5,.12,.38,mat(0x8c2f39),1.7,.87,.4);bk.rotation.y=.3;box(g,.46,.1,.36,M.paper,1.72,.87,.41).rotation.y=.3;
-  const s=board(g,.5,.18,1.7,.94,.4);s.o.rotation.set(-Math.PI/2,0,.3);s.draw((k,W,H)=>text(k,'Perceptrons',W/2,H/2,20,'#fff'))}
+ // 1956 chalkboard, table and chairs
+ let chalk;
+ {const g=st[1];box(g,4.6,2,.08,M.wood,0,2.05,.05);box(g,4.4,1.8,.04,mat(0x1d4034,{roughness:.95}),0,2.05,.1);box(g,4.4,.05,.14,M.wood,0,1.08,.14);
+  [-.9,-.6,.8].forEach((x,i)=>box(g,.16,.04,.04,i===2?mat(0xf2d98a):M.paper,x,1.13,.16));chalk=board(g,4.4,1.8,0,2.05,.125,200);
+  const t=new T.Group();t.position.set(0,0,1.05);g.add(t);cyl(t,.95,.06,M.wood,0,.72,0,48).scale.z=.55;cyl(t,.07,.7,M.dark,0,.35,0);cyl(t,.32,.04,M.dark,0,.02,0);
+  [[-1.5,.2,.5],[1.5,.2,-.5]].forEach(q=>{const c=new T.Group();c.position.set(q[0],0,q[1]);c.rotation.y=q[2];t.add(c);box(c,.42,.05,.4,M.wood,0,.45,0);box(c,.42,.5,.05,M.wood,0,.72,-.18);[-.17,.17].forEach(x=>[-.16,.16].forEach(z=>box(c,.04,.45,.04,M.dark,x,.22,z)))});
+  [-.4,.1,.45].forEach((x,i)=>{const p=box(t,.26,.01,.34,M.paper,x,.76,(i-1)*.12);p.rotation.y=i*.5-.4})}
+ const drawChalk=()=>chalk.draw((k,W)=>{text(k,'Dartmouth College, summer 1956',W/2,60,50,'#eef4ee');text(k,'A new field of study',W/2,140,38,'#c9d8cc','normal');text(k,S.a.name?'Artificial Intelligence':'__________   __________',W/2,240,S.a.name?72:56,'#ffe08a')});
  // 1973 frozen cabinet and funding gauge
  const ice=[];let gauge;
- {const g=st[3];[0,1,2].forEach(i=>{box(g,1.3,.62,.7,M.steel,-1.2,.4+i*.66,.45);box(g,.35,.06,.06,M.dark,-1.2,.5+i*.66,.83)});
+ {const g=st[2];[0,1,2].forEach(i=>{box(g,1.3,.62,.7,M.steel,-1.2,.4+i*.66,.45);box(g,.35,.06,.06,M.dark,-1.2,.5+i*.66,.83)});
   const c=box(g,1.5,2.15,.92,M.ice,-1.2,1.1,.47);c.castShadow=false;ice.push(c);
   for(let i=0;i<9;i++){const h=.18+((i*37)%7)*.05;const q=add(g,new T.ConeGeometry(.05,h,8),M.ice,-1.85+i*.165,2.2-h/2-.02,.94);q.rotation.x=Math.PI;q.castShadow=false;ice.push(q)}
   cyl(g,.16,1.9,mat(0xe9f1f7,{transparent:true,opacity:.35}),1.3,1.6,.35).castShadow=false;add(g,new T.SphereGeometry(.24,24,16),mat(0x9a2a1c),1.3,.62,.35);
   const col=cyl(g,.09,1,mat(0xc0392b,{emissive:0x5a120a}),1.3,1.2,.35);
   const s=board(g,2.2,.4,1.3,2.8,.05);s.draw((k,W,H)=>text(k,'Funding for AI',W/2,H/2,46,'#fff'));
   gauge={v:1,t:1,tick(d){this.v+=(this.t-this.v)*(reduce?1:Math.min(1,d*3));const h=.1+this.v*1.7;col.scale.y=h;col.position.y=.7+h/2}}}
- // exit door, lamps, network screen
+ // 1997 chess table and the computer
+ {const g=st[3];box(g,1.5,2.5,.8,M.dark,-2.1,1.25,.45);for(let i=0;i<9;i++)box(g,1.3,.03,.02,mat(0x2c3e50),-2.1,.4+i*.22,.86);
+  for(let i=0;i<5;i++)add(g,new T.SphereGeometry(.03,10,8),mat(0x5aa9ff,{emissive:0x2a6fd0}),-2.6+i*.12,2.35,.87);
+  box(g,1.9,.08,1.3,M.wood,.5,.92,.85);[-.35,1.35].forEach(x=>[.35,1.35].forEach(z=>box(g,.08,.9,.08,M.wood,x,.45,z)));
+  const b=new T.Group();b.position.set(.5,.97,.85);b.scale.setScalar(1.25);g.add(b);const q=.115,li=mat(0xe9d9b6),dk=mat(0x5b3a22),wh=mat(0xf4eddd,{roughness:.4}),bl=mat(0x1b1b20,{roughness:.35});
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++)box(b,q,.02,q,(i+j)%2?dk:li,(i-3.5)*q,0,(j-3.5)*q);
+  const pc=(i,j,h,m,top)=>{const x=(i-3.5)*q,z=(j-3.5)*q;cyl(b,.042,.02,m,x,.02,z,16);cyl(b,.034,h,m,x,.02+h/2,z,16,.016);if(top)box(b,.012,.05,.012,m,x,h+.06,z);add(b,new T.SphereGeometry(.024,14,10),m,x,.03+h,z)};
+  [[0,0,.1],[4,0,.17,1],[3,0,.15],[7,0,.1],[2,1,.08],[5,1,.08],[6,1,.08],[3,3,.08]].forEach(p=>pc(p[0],p[1],p[2],bl,p[3]));
+  [[0,7,.1],[4,7,.17,1],[3,5,.15],[7,7,.1],[1,6,.08],[5,6,.08],[6,6,.08],[4,4,.08]].forEach(p=>pc(p[0],p[1],p[2],wh,p[3]));
+  board(g,2.8,.9,.85,2.25,.02,200).draw((k,W,H)=>{k.fillStyle='#0a1c30';k.fillRect(0,0,W,H);text(k,'New York, May 1997',W/2,40,34,'#cfe0ef');text(k,'Deep Blue 3.5',W/2,92,44,'#fff');text(k,'Garry Kasparov 2.5',W/2,142,44,'#fff')})}
+ // exit door, lamps, timeline screen
  const door=new T.Group(),lamps=[];let net;
  {const g=st[4];door.position.set(-1,0,-.08);g.add(door);box(door,2,2.86,.12,mat(0x31506e,{metalness:.4,roughness:.45}),1,1.45,0);box(door,.1,.5,.12,M.brass,1.75,1.4,.1);[.7,1.45,2.2].forEach(y=>box(door,1.6,.5,.04,mat(0x27435e),1,y,.07));
   [-1.06,1.06].forEach(x=>box(g,.12,2.95,.3,M.trim,x,1.47,0));box(g,2.24,.12,.3,M.trim,0,2.95,0);
@@ -214,16 +201,10 @@ function room(){
   const glow=new T.Mesh(new T.PlaneGeometry(6,5.2),new T.MeshBasicMaterial({color:0xffe9b8,fog:false}));glow.position.set(0,1.2,-2.2);g.add(glow);
   net=board(g,2.1,1.7,2.32,1.75,.06);box(g,2.2,1.8,.08,M.dark,2.32,1.75,0);
   box(g,1.3,1.9,.6,M.dark,-2.3,.95,.3);for(let i=0;i<6;i++){box(g,1.15,.2,.04,M.steel,-2.3,.3+i*.28,.61);for(let j=0;j<4;j++)add(g,new T.SphereGeometry(.02,8,6),mat(0x3ddc84,{emissive:0x2bb36a}),-2.7+j*.1,.3+i*.28,.64)}}
- const drawNet=(c)=>net.draw((k,W,H)=>{k.fillStyle='#061422';k.fillRect(0,0,W,H);const L=S.layer,v=c||[0,0],h1=fire(v[0]+v[1]),h2=fire(v[0]+v[1]-1),o=L?fire(h1-h2):fire(v[0]+v[1]);
-   text(k,L?'two layers':'one layer',W/2,34,34,'#F2A900');
-   const P=L?{a:[80,150],b:[80,310],h:[270,150],i:[270,310],o:[455,230]}:{a:[100,150],b:[100,310],o:[430,230]};
-   const ln=(p,q,on)=>{k.strokeStyle=on?'#F2A900':'#41698f';k.lineWidth=on?7:4;k.beginPath();k.moveTo(...p);k.lineTo(...q);k.stroke()};
-   if(L){ln(P.a,P.h,v[0]);ln(P.a,P.i,v[0]);ln(P.b,P.h,v[1]);ln(P.b,P.i,v[1]);ln(P.h,P.o,h1);ln(P.i,P.o,h2)}else{ln(P.a,P.o,v[0]);ln(P.b,P.o,v[1])}
-   const nd=(p,x)=>{k.fillStyle=x?'#F2A900':'#17324d';k.strokeStyle='#cfe0ef';k.lineWidth=4;k.beginPath();k.arc(p[0],p[1],38,0,7);k.fill();k.stroke();text(k,String(x),p[0],p[1],40,x?'#1b1400':'#fff')};
-   nd(P.a,v[0]);nd(P.b,v[1]);if(L){nd(P.h,h1);nd(P.i,h2)}nd(P.o,o)});
+ const drawNet=()=>net.draw((k,W,H)=>{k.fillStyle='#061422';k.fillRect(0,0,W,H);text(k,'Exit code',W/2,38,36,'#F2A900');for(let i=0;i<6;i++){const o=S.order[i],y=92+i*58;k.fillStyle=o===undefined?'#17324d':'#24527d';k.fillRect(24,y-23,W-48,46);text(k,(i+1)+'. '+(o===undefined?'':EV[o][1]),42,y,28,'#fff','bold','left')}});
  // snow at the frozen wall
  const sn=new T.BufferGeometry(),N=140,ps=new Float32Array(N*3);for(let i=0;i<N;i++){ps[i*3]=(Math.random()-.5)*6;ps[i*3+1]=Math.random()*3.8;ps[i*3+2]=.3+Math.random()*1.6}
- sn.setAttribute('position',new T.BufferAttribute(ps,3));const snow=new T.Points(sn,new T.PointsMaterial({color:0xdff1ff,size:.035,transparent:true,opacity:.8}));st[3].add(snow);
+ sn.setAttribute('position',new T.BufferAttribute(ps,3));const snow=new T.Points(sn,new T.PointsMaterial({color:0xdff1ff,size:.035,transparent:true,opacity:.8}));st[2].add(snow);
 
  /* camera */
  const C={yaw:0,pit:0,ty:0,tp:0,at:-1,pos:new T.Vector3(0,1.65,0),tpos:new T.Vector3(0,1.65,0),fov:62,off:0,offy:0};
@@ -241,7 +222,7 @@ function room(){
  const refresh=()=>{st.forEach((g,i)=>{const ok=i<S.step,now=i===S.step;g.userData.want=now?3:ok?1.5:.5;
    g.userData.sign.draw((k,Wd,Hd)=>{text(k,LOCKS[i][0],i===4?Wd/2:8,Hd*.33,72,now?'#F2A900':'#fff','bold',i===4?'center':'left');text(k,ok?'Unlocked':now?'Open this lock':'Locked',i===4?Wd/2:8,Hd*.8,34,ok?'#8fe0ab':'#cfdeec','bold',i===4?'center':'left')})});
   lamps.forEach((m,i)=>{const o=i<S.step;m.color.setHex(o?0x1d6b3a:0x5a1d16);m.emissive.setHex(o?0x0c9a3c:0x7a1a10);m.emissiveIntensity=.8});
-  ice.forEach(o=>o.visible=S.step<4);snow.visible=S.step<4;st[4].userData.sign.o.position.y=3.55;st[4].userData.sign.o.scale.set(.75,.75,1);drawNet()};
+  ice.forEach(o=>o.visible=S.step<3);snow.visible=S.step<3;drawChalk();st[4].userData.sign.o.position.y=3.55;st[4].userData.sign.o.scale.set(.75,.75,1);drawNet()};
  let last=performance.now(),da=S.step>4?1.9:0;door.rotation.y=da;
  (function loop(t){requestAnimationFrame(loop);const d=Math.min(.05,(t-last)/1000||0);last=t;const q=reduce?1:1-Math.exp(-d*4);
   C.yaw+=(C.ty-C.yaw)*q;C.pit+=(C.tp-C.pit)*q;C.pos.lerp(C.tpos,q);
@@ -250,11 +231,11 @@ function room(){
   const vw=W-(pn&&wide?500:0),vh=H;let f=62;if(C.at>=0){const need=2*Math.atan((C.at===4?3.55:3.2)/4.65*(vh/vw))*180/Math.PI;const part=Math.max(need,54);f=2*Math.atan(Math.tan(part*Math.PI/360)*H/vh)*180/Math.PI;f=Math.min(f,118)}else if(W/H<.8)f=78;
   C.fov+=(f-C.fov)*q;cam.fov=C.fov;cam.setViewOffset(W,H,C.off,0,W,H);cam.position.copy(C.pos);cam.rotation.set(C.pit,-C.yaw,0,'YXZ');cam.updateProjectionMatrix();
   st.forEach(g=>{const s=g.userData.sp;s.intensity+=((g.userData.want||.5)-s.intensity)*q});
-  m58.tick(d);m69.tick(d);gauge.tick(d);const want=S.step>4?1.9:0;da+=(want-da)*(reduce?1:Math.min(1,d*1.6));door.rotation.y=da;
+  gauge.tick(d);const want=S.step>4?1.9:0;da+=(want-da)*(reduce?1:Math.min(1,d*1.6));door.rotation.y=da;
   if(!reduce&&snow.visible){for(let i=0;i<N;i++){ps[i*3+1]-=d*(.15+(i%5)*.05);if(ps[i*3+1]<0)ps[i*3+1]=3.8}sn.attributes.position.needsUpdate=true}
   ren.render(sc,cam);})(last);
- m58.set([0,0],S.p.w,false);m69.set([0,0],S.x.w,true);refresh();
- return{look,refresh,size,m58,m69,gauge,drawNet,home(i){look(i,false)}};
+ refresh();
+ return{look,refresh,size,gauge,drawNet,home(i){look(i,false)}};
 }
 try{if(!/no3d/.test(location.search))G=room()}catch(e){G=null;$('#stage').innerHTML=''}
 
@@ -271,7 +252,7 @@ function open(i){
  if(i===4&&S.step>4){report();return}
  cur=i;if(G)G.look(i,true);
  panel.innerHTML=`<header><h2 tabindex="-1">${LOCKS[i][0]}: ${LOCKS[i][1]}</h2><button id="x">Step back</button></header><div class="in"></div>`;
- panel.classList.add('on');document.body.classList.add('lock');if(G)G.size();$('#nav').style.display='none';panel.scrollTop=0;$('#x').onclick=close;[typewriter,machineLock,hallway,cabinet,exit][i]($('.in',panel));$('h2',panel).focus({preventScroll:true});
+ panel.classList.add('on');document.body.classList.add('lock');if(G)G.size();$('#nav').style.display='none';panel.scrollTop=0;$('#x').onclick=close;[typewriter,chalkboard,cabinet,chess,exit][i]($('.in',panel));$('h2',panel).focus({preventScroll:true});
 }
 function close(){panel.classList.remove('on');document.body.classList.remove('lock');if(G)G.size();$('#nav').style.display='';cur=-1;if(G)G.home(Math.min(S.step,4));nav()}
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('on')){if(S.name||S.step)hideModal()}else if(cur>=0)close()}});
@@ -288,9 +269,6 @@ function ask(root,lock,id,q,opts,right,then){
  if(S.a[id]){win();then&&then();return}
  d.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const k=+b.dataset.k;if(k===right){S.a[id]=1;save();win();then&&then()}else{S.tries[lock]++;save();b.classList.add('wrong');b.disabled=true;out.innerHTML=`<div class="fb no"><b>Not yet.</b> ${opts[k][1]}</div>`}});
 }
-const stepper=(id,label,v)=>`<div class="grid" data-id="${id}" style="margin:0 0 6px"><span>${label}</span><span class="step"><button type="button" aria-label="Lower ${label}">\u2212</button><output>${v===null?'?':n(v)}</output><button type="button" aria-label="Raise ${label}">+</button></span></div>`;
-function steppers(root,vals,lo,hi,cb){root.querySelectorAll('[data-id]').forEach(g=>{const id=g.dataset.id,[a,b]=g.querySelectorAll('button'),o=$('output',g);const go=d=>{const was=vals[id];vals[id]=was===null?(d>0?0:0):Math.max(lo,Math.min(hi,was+d));o.textContent=n(vals[id]);g.classList.remove('bad');cb&&cb()};a.onclick=()=>go(-1);b.onclick=()=>go(1)})}
-
 /* ---------- lock 1: 1950 ---------- */
 function typewriter(r){
  r.innerHTML=`<p>Alan Turing asked how you could judge a machine without arguing about what "thinking" means. His answer was a game. A judge trades typed messages with a hidden person and a hidden machine, then tries to tell which is which.</p>
@@ -311,145 +289,77 @@ function typewriter(r){
  $('#twb').onclick=go;$('#tw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 
-/* ---------- lock 2: 1958 ---------- */
-const DN=['No badge, no fire','No badge, fire','Badge, no fire','Badge and fire'];
-const SCENE=['Someone walks up with no badge. There is no fire.','Someone walks up with no badge. The building is on fire.','Someone walks up with a badge. There is no fire.','Someone walks up with a badge. The building is on fire.'];
-const act=o=>o?'Open':'Stay shut';
-const DIAL=['Badge dial','Fire dial','Bias dial'];
-function machineLock(r){
- const P=S.p;
- r.innerHTML='<div id="work"></div>';draw();
- function table(){return P.log.length?`<h3>What has happened so far</h3><table><thead><tr><th>Pass</th><th>Who came</th><th>Sum</th><th>Machine said</th><th>You said</th><th>Dials after<br>(badge, fire, bias)</th></tr></thead><tbody>${P.log.map(l=>`<tr class="${l[5]?'err':''}"><td>${l[0]}</td><td style="text-align:left">${DN[l[1]*2+l[2]]}</td><td>${n(l[3])}</td><td>${act(l[4])}</td><td>${act(l[4]+l[5])}</td><td>${n(l[6])}, ${n(l[7])}, ${n(l[8])}</td></tr>`).join('')}</tbody></table><p class="small">Shaded rows are the ones the machine got wrong.</p>`:''}
- const no=(id,m)=>{S.tries[1]++;save();$(id).innerHTML=`<div class="fb no"><b>Look again.</b> ${m}</div>`};
- const top=()=>{panel.scrollTop=0};
- function draw(){
-  const w=$('#work'),c=CASES[P.row];
-  if(P.phase===0){ // the student is the teacher and supplies every right answer
-   const k=P.t.length;G&&G.m58.set(CASES[Math.min(k,3)],P.w,false);
-   if(k===0&&!P.hi){w.innerHTML=`<p>In 1958, Frank Rosenblatt showed the public a machine called the <b>perceptron</b>. It learned from its mistakes. Nobody wrote it a rule.</p>
-    <p>The door in front of you has a machine like that. It has one job: <b>open, or stay shut.</b> Right now it knows nothing.</p>
-    <div class="note"><b>Your job is to teach it.</b><ol style="margin:6px 0 0;padding-left:22px"><li>You say what the door should do.</li><li>The machine makes a guess.</li><li>If the guess is wrong, the machine turns its dials a little.</li><li>Repeat until it stops making mistakes.</li></ol></div><button class="btn">Start teaching</button>`;$('button',w).onclick=()=>{P.hi=1;save();draw()};return}
-   if(k<4){w.innerHTML=`<h3>Step 1: You say what the door should do</h3><p>Use common sense. People with a badge may come in. In a fire, the door must open for everyone.</p><p class="small">Situation ${k+1} of 4</p><div class="note" style="font-size:18px"><b>${SCENE[k]}</b></div><button class="opt" data-v="1">Open</button><button class="opt" data-v="0">Stay shut</button><div id="tf" aria-live="polite"></div>`;
-    w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.v===DOOR[k]){P.t.push(DOOR[k]);save();draw()}else no('#tf',k===0?'This person has no badge, and nothing is wrong. Should a stranger get in?':'Read the two reasons to open the door again. Is either one true here?')});return}
-   w.innerHTML=`<h3>Your lesson plan</h3><p>These are the right answers you gave. The machine will never see your reasons. It will only be told right or wrong.</p>
-    <table><thead><tr><th>Who came</th><th>Badge</th><th>Fire</th><th>You said</th></tr></thead><tbody>${CASES.map((q,i)=>`<tr><td style="text-align:left">${DN[i]}</td><td>${q[0]}</td><td>${q[1]}</td><td><b>${act(P.t[i])}</b></td></tr>`).join('')}</tbody></table>
-    <p>The machine reads numbers, so <b>1 means yes</b> and <b>0 means no</b>.</p><p><b>Can it learn your rule if nobody tells it the rule?</b> Find out.</p><button class="btn">Let the machine guess</button>`;$('button',w).onclick=()=>{P.phase=1;P.sub=0;save();draw();top()};return}
-  if(P.phase===1){
-   const sm=sumOf(P.w,c),o=fire(sm),t=P.t[P.row],e=t-o,nw=learn(P.w,c,e);
-   G&&G.m58.set(c,P.w,P.sub>0,P.sub<2);
-   const math=`<table><thead><tr><th style="text-align:left">Clue</th><th>Its number</th><th></th><th>Its dial</th><th></th><th>Result</th></tr></thead><tbody><tr><td style="text-align:left">Badge?</td><td>${c[0]}</td><td>\u00d7</td><td>${n(P.w[0])}</td><td>=</td><td>${n(c[0]*P.w[0])}</td></tr><tr><td style="text-align:left">Fire?</td><td>${c[1]}</td><td>\u00d7</td><td>${n(P.w[1])}</td><td>=</td><td>${n(c[1]*P.w[1])}</td></tr><tr><td style="text-align:left" colspan="4">Bias dial (it always counts)</td><td>=</td><td>${n(P.w[2])}</td></tr></tbody></table>`;
-   let h=`<p class="small" style="margin-bottom:4px">Pass 1, situation ${P.row+1} of 4</p><div class="note"><b>${SCENE[P.row]}</b></div>`;
-   const ok=m=>`<p>\u2713 ${m}</p>`;
-   if(P.sub>0)h+=ok(`The sum is <b>${n(sm)}</b>.`);
-   if(P.sub>1)h+=ok(`The machine says <b>${act(o)}</b>.`);
-   if(P.sub>2)h+=ok(`You said <b>${act(t)}</b>, so the machine is <b>${e?'wrong':'right'}</b>.`);
-   if(P.sub===0)h+=`<h3>Step 2: Add it up</h3><p>${P.row?'The machine uses the dials it has now.':'The dials all start at 0.'} It multiplies each clue by its dial.</p>${math}<label for="sm">Add the three results. What is the sum?</label><div class="row" style="margin-top:6px"><input id="sm" type="text" inputmode="numeric" autocomplete="off" style="width:110px"><button class="btn" id="go2">Check</button></div>`;
-   if(P.sub===1)h+=`<h3>Step 3: What does the machine say?</h3><p>If the sum is <b>more than 0</b>, the machine says Open. If the sum is 0 or less, it says Stay shut.</p><p>The sum is ${n(sm)}.</p><button class="opt" data-v="1">Open</button><button class="opt" data-v="0">Stay shut</button>`;
-   if(P.sub===2)h+=`<h3>Step 4: Is the machine right?</h3><p>The machine says <b>${act(o)}</b>. You said the door should <b>${act(t).toLowerCase()}</b>.</p><button class="opt" data-v="0">It is right</button><button class="opt" data-v="1">It is wrong</button>`;
-   if(P.sub===3&&!e)h+=`<div class="fb ok"><b>Nothing changes.</b> The machine learns only from mistakes.</div><button class="btn" id="nx">${P.row<3?'Next situation':'Finish pass 1'}</button>`;
-   if(P.sub===3&&e)h+=`<h3>Step 5: Fix the dials</h3><p>The sum was ${n(sm)}. The door should have ${e>0?'opened':'stayed shut'}. The machine opens only when the sum is more than 0. Which way should the dials turn?</p><button class="opt" data-v="1">Up, so the sum is bigger next time</button><button class="opt" data-v="-1">Down, so the sum is smaller next time</button>`;
-   if(P.sub===4){const mv=[c[0]*e,c[1]*e,e];h+=ok(`The dials turn <b>${e>0?'up':'down'}</b> by 1.`)+`<table><thead><tr><th style="text-align:left">Dial</th><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>${DIAL.map((d,i)=>`<tr class="${mv[i]?'now':''}"><td style="text-align:left">${d}</td><td>${n(P.w[i])}</td><td>${n(nw[i])}</td><td style="text-align:left;font-weight:normal">${i===2?'It always counts, so it turns.':c[i]?'This clue was yes, so it turns.':'This clue was no, so it stays.'}</td></tr>`).join('')}</tbody></table><p class="small">In your project, you write this step as error = target \u2212 output = ${t} \u2212 ${o} = ${n(e)}.</p><button class="btn" id="nx">${P.row<3?'Next situation':'Finish pass 1'}</button>`;G&&G.m58.set(c,nw,true)}
-   w.innerHTML=h+'<div id="tf" aria-live="polite"></div>'+(P.sub===0?table():'');
-   const step=()=>{P.sub++;save();draw()};
-   if(P.sub===0){const go=()=>{const v=$('#sm').value.trim().replace('\u2212','-');v!==''&&+v===sm?step():no('#tf','Add the three numbers in the Result column.')};$('#go2').onclick=go;$('#sm').onkeydown=x=>{if(x.key==='Enter')go()};if(P.row)$('#sm').focus({preventScroll:true})}
-   const want=P.sub===1?o:P.sub===2?(e?1:0):e;
-   w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{+b.dataset.v===want?step():no('#tf',P.sub===1?`Is ${n(sm)} more than 0?${sm===0?' Zero is not more than zero.':''}`:P.sub===2?'Compare the two answers in bold. Do they match?':`The door should ${act(t).toLowerCase()}. To do that, the sum has to be ${t?'more than 0':'0 or less'}.`)});
-   const nx=$('#nx');if(nx)nx.onclick=()=>{P.log.push([1,c[0],c[1],sm,o,e,...nw]);if(e)P.errs++;P.w=nw;P.row++;P.sub=0;if(P.row>3){P.row=0;P.pass=2;P.phase=2;P.errs=0}save();draw();top()};
-   return}
-  if(P.phase===2){
-   w.innerHTML=`<h3>Let it train</h3><p>You just took the machine through one <b>pass</b>, which is one trip through all four situations. It can do the rest by itself, the same way. It stops when it gets a full pass with no mistakes.</p><p><b>Watch the first situation.</b> The machine got it right last time.</p>
-    <div class="row" style="margin:0 0 12px"><button class="btn" id="one">Run one situation</button><button class="btn line" id="all">Run a full pass</button></div><div id="rf" aria-live="polite"></div>${table()}`;
-   const run=()=>{const c=CASES[P.row],s=sumOf(P.w,c),o=fire(s),e=P.t[P.row]-o,old=P.w;P.w=learn(P.w,c,e);P.log.push([P.pass,c[0],c[1],s,o,e,...P.w]);if(e)P.errs++;G&&G.m58.set(c,old,true);const m=`<b>${DN[P.row]}.</b> The sum was ${n(s)}, so the machine said ${act(o).toLowerCase()}. `+(e?`Wrong. The dials turned ${e>0?'up':'down'}.`:'Right. Nothing changed.');P.row++;let end='';if(P.row>3){end=` <b>Pass ${P.pass} is done, with ${P.errs} mistake${P.errs===1?'':'s'}.</b>`;if(!P.errs)P.phase=3;P.pass++;P.row=0;P.errs=0}save();return[m+end,c,e]};
-   const show=x=>{draw();const f=$('#rf');if(f)f.innerHTML=`<div class="fb ${x[2]?'no':'ok'}">${x[0]}</div>`;setTimeout(()=>G&&cur===1&&G.m58.set(x[1],P.w,true),reduce?0:700)};
-   $('#one').onclick=()=>{show(run());$('#one')&&$('#one').focus({preventScroll:true})};$('#all').onclick=()=>{let x;do x=run();while(P.row&&P.phase===2);show(x);$('#all')&&$('#all').focus({preventScroll:true})};return}
-  // trained
-  w.innerHTML=`<h3>It learned</h3><div class="fb ok">Pass 4 had no mistakes. The badge dial stopped at 1, the fire dial at 1, and the bias dial at 0.</div>${table()}<div id="q2"></div>`;G&&G.m58.set([1,0],P.w,true);
-  ask($('#q2'),1,'p1','In pass 1, the machine got "No badge, no fire" right. In pass 2, it got the same one wrong. Why?',[
-   ['The machine forgot what it learned.','It does not store past visitors, so there is nothing to forget. Look at the bias dial before each of those two guesses.'],
-   ['Fixing one mistake turned a dial that every situation shares.','Yes. The fire mistake turned the bias dial up to 1, and the bias counts every time. Learning one situation can break another. That is why it takes several passes.'],
-   ['The right answer changed.','Your answers never changed. Look at the bias dial before each of those two guesses.']],1,()=>
-  ask($('#q2'),1,'p2','The machine now follows your rule. Where is the rule stored?',[
-   ['In three numbers on the dials','Yes. That is how this machine knows. The rule is three numbers.'],
-   ['In a list of the four examples','Each visitor is gone after the guess. Look at what is left when training stops.'],
-   ['In the reasons you had for your answers','The machine never saw your reasons. It was only told right or wrong. Look at what is left when training stops.']],0,()=>unlock(1,r,'The machine opened the door with a rule nobody wrote.')));
- }
+/* ---------- lock 2: 1956 ---------- */
+function chalkboard(r){
+ r.innerHTML=`<p>In 1955, four researchers asked for money to run a summer project at Dartmouth College. They wanted to study whether machines could do things that take human thinking. The project met in 1956.</p>
+ <p>Their proposal gave the new field a name. It is still the name we use.</p><h3>Finish the chalkboard</h3><p>Pick the <b>two words</b> they chose, in order.</p><div id="nw"></div><div id="no" aria-live="polite"></div><div id="n2"></div>`;
+ const W=['Thinking','Intelligence','Automatic','Artificial','Machines','Robot'],sel=[];
+ const next=()=>{$('#nw').innerHTML='<div class="fb ok"><b>Artificial Intelligence.</b> John McCarthy, one of the four, is usually given credit for the name.</div>';if(G)G.refresh();
+  ask($('#n2'),1,'d1','The proposal said a small group could make a big advance in one summer. What does that tell you about the mood at the start?',[
+   ['They thought AI was impossible.','People who think something is impossible do not ask for money to do it.'],
+   ['They were very hopeful about how fast it would go.','Yes. The work turned out to take many decades. Keep that hope in mind at the next lock.'],
+   ['They were afraid of AI.','Read it again. Does a big advance in one summer sound like fear?']],1,()=>unlock(1,r,'AI has a name now, and big hopes.'))};
+ const draw=()=>{$('#nw').innerHTML=W.map((w,i)=>`<button class="opt ${sel.includes(i)?'sel':''}" data-w="${i}" aria-pressed="${sel.includes(i)}">${sel.includes(i)?(sel.indexOf(i)+1)+'. ':''}${w}</button>`).join('')};
+ if(S.a.name){next();return}
+ draw();$('#nw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||S.a.name)return;const i=+b.dataset.w,at=sel.indexOf(i);at>=0?sel.splice(at,1):sel.push(i);draw();
+  if(sel.length===2){if(sel[0]===3&&sel[1]===1){S.a.name=1;save();$('#no').innerHTML='';next()}else{S.tries[1]++;save();$('#no').innerHTML=`<div class="fb no"><b>Not that one.</b> ${sel.includes(3)&&sel.includes(1)?'Right words, wrong order.':'Think of what the letters A and I stand for.'}</div>`;sel.length=0;draw()}}else $('#no').innerHTML=''});
 }
 
-/* ---------- lock 3: 1969 ---------- */
-function hallway(r){
- const X=S.x;const score=w=>CASES.filter((c,i)=>fire(sumOf(w,c))===HALL[i]).length;
- r.innerHTML=`<p>In 1969, Marvin Minsky and Seymour Papert published a book called <i>Perceptrons</i>. It tested what this kind of machine can and cannot do. Here is a small problem of the kind they studied.</p><p><b>The hallway light.</b> There is a switch at each end of the hall. The light is on when exactly one switch is up.</p>
- <div id="ht"></div><h3>You turn the dials this time</h3><p>It is the same machine with a new job. Find dial settings that get all four rows right. Try at least six settings.</p>
- ${stepper('0','<b>Switch 1 dial</b>',X.w[0])}${stepper('1','<b>Switch 2 dial</b>',X.w[1])}${stepper('2','<b>Bias dial</b>',X.w[2])}
- <p id="hs" aria-live="polite"></p><div id="h2"></div>`;
- let k=0,tm=null;
- function tab(){$('#ht').innerHTML=`<table><thead><tr><th>Switch 1</th><th>Switch 2</th><th>Sum</th><th>Output</th><th>Target</th><th></th></tr></thead><tbody>${CASES.map((c,i)=>{const s=sumOf(X.w,c),o=fire(s);return`<tr class="${o===HALL[i]?'':'err'}"><td>${c[0]}</td><td>${c[1]}</td><td>${n(s)}</td><td>${o}</td><td>${HALL[i]}</td><td>${o===HALL[i]?'right':'<b>wrong</b>'}</td></tr>`}).join('')}</tbody></table>`}
- function upd(){tab();const q=score(X.w),id=X.w.join();if(!X.seen.includes(id))X.seen.push(id);X.best=Math.max(X.best,q);save();
-  $('#hs').innerHTML=`This setting gets <b>${q} of 4</b>. Your best is <b>${X.best} of 4</b>. Settings tried: <b>${X.seen.length}</b>.`;G&&G.m69.set(CASES[k],X.w,true);
-  if(X.seen.length>=6&&X.best>=3&&!$('#h2').innerHTML)part2()}
- function part2(){
-  const h=$('#h2');h.innerHTML=`<h3>Now let the machine try</h3><p>Maybe it can find numbers you missed. Run the same training that worked on the 1958 door.</p><button class="btn" id="hr">Train for 100 passes</button><div id="ho" aria-live="polite"></div>`;
-  const fin=()=>{let w=[0,0,0],best=4,ends=[];for(let p=1;p<=100;p++){let e=0;CASES.forEach((c,i)=>{const d=HALL[i]-fire(sumOf(w,c));if(d)e++;w=learn(w,c,d)});best=Math.min(best,e);if(p<5||p===100)ends.push([p,e,...w])}
-   $('#ho').innerHTML=`<table style="margin-top:12px"><thead><tr><th>Pass</th><th>Errors</th><th>Switch 1 dial</th><th>Switch 2 dial</th><th>Bias dial</th></tr></thead><tbody>${ends.map((q,i)=>`${i===4?'<tr><td colspan="5">the same numbers, pass after pass</td></tr>':''}<tr>${q.map(v=>`<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;$('#hr').disabled=true;
-   ask($('#ho'),2,'h1','What did you and the machine both run into?',[
-    ['It needs more training passes.','Look at the table. From pass 2 on, every pass ends at the same numbers. Pass 1,000 would match pass 100.'],
-    ['No setting of three dials gets all four rows right.','Yes. Each switch has to turn the light on by itself, so each weight has to be big enough alone. With both switches up, the weights add together. The sum gets even bigger, and the light comes on when it should be off.'],
-    ['The starting numbers were unlucky.','You started from different numbers than the machine did, and neither of you got past 3 of 4. The limit is not where you start.']],1,()=>
-   ask($('#ho'),2,'h2','What did Minsky and Papert show in 1969?',[
-    ['Machines can never learn.','You watched one learn the 1958 door. Their result was narrower than that.'],
-    ['A perceptron with one layer cannot learn some simple patterns.','Yes. The limit belongs to a machine with one layer. Interest in neural networks dropped anyway. Remember the words "one layer." You need them at the exit.'],
-    ['Written rules always beat learning.','The book is about one kind of learning machine. It does not say rules always win.']],1,()=>unlock(2,r,'You found a limit that more training cannot fix.')))};
-  if(X.ran)fin();else $('#hr').onclick=()=>{X.ran=1;save();fin()}}
- steppers(r,X.w,-5,5,upd);upd();
- clearInterval(hallway.t);hallway.t=setInterval(()=>{if(cur!==2){clearInterval(hallway.t);return}k=(k+1)%4;G&&G.m69.set(CASES[k],X.w,true)},reduce?4000:1600);
-}
-
-/* ---------- lock 4: 1973 ---------- */
+/* ---------- lock 3: 1973 ---------- */
 const MEMO=[
  ['A program learned to tell left-marked cards from right-marked cards after 50 trials.','s','It was demonstrated in July 1958.'],
  ['A machine will soon walk, talk, see, write, and be aware of itself.','p','A newspaper reported in 1958 that the Navy expected this. Nobody had shown it.'],
  ['Within 20 years, machines will do any work a person can do.','p','Herbert Simon predicted this in 1965. It did not happen by 1985.'],
  ['Theseus, a mechanical mouse, found its way through a maze it had already explored.','s','Claude Shannon built it and showed it working in the early 1950s.'],
- ['One kind of learning machine cannot learn the hallway light.','s','It was proved, and you checked it yourself.']];
+ ['A program called ELIZA chats by turning your own words into questions.','s','Joseph Weizenbaum built it at MIT in the 1960s, and people really used it.']];
 function cabinet(r){
  r.innerHTML=`<p>The cabinet is frozen shut. To thaw it, find out why the money for AI froze. Read each memo. Was it <b>shown</b> to work, or only <b>promised</b>?</p>${MEMO.map((m,i)=>`<div class="note" data-m="${i}"><p>${m[0]}</p><div class="row" style="margin:0"><button class="btn line" data-v="s">Shown</button><button class="btn line" data-v="p">Promised</button></div><div aria-live="polite"></div></div>`).join('')}<div id="c2"></div>`;
  const mark=i=>{const d=$(`[data-m="${i}"]`,r);d.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.v===MEMO[i][1]){b.classList.remove('line')}});d.lastElementChild.innerHTML=`<p class="small" style="margin:8px 0 0"><b>${MEMO[i][1]==='s'?'Shown.':'Promised.'}</b> ${MEMO[i][2]}</p>`};
  const lvl=()=>{const p=MEMO.filter((m,i)=>m[1]==='p'&&S.ice[i]).length;if(G)G.gauge.t=S.a.c1?.12:1-p*.2};
- const fin=()=>{if(Object.keys(S.ice).length<5||$('#c2').innerHTML)return;ask($('#c2'),3,'c1','In 1973, the Lighthill Report reviewed AI for the United Kingdom. Then funding was cut. What did it find?',[
+ const fin=()=>{if(Object.keys(S.ice).length<5||$('#c2').innerHTML)return;ask($('#c2'),2,'c1','In 1973, the Lighthill Report reviewed AI for the United Kingdom. Then funding was cut. What did it find?',[
    ['AI research had made no progress at all.','You just sorted three things that were really shown. Look at what was sitting next to them.'],
    ['Computers were too dangerous to keep building.','Danger was not the finding. Compare the two piles you just made.'],
-   ['AI had not delivered the results it had promised.','Yes. The progress was real, and the promises were much bigger. When the gap got too wide, the money left. People call this an AI winter, and it happened again in the late 1980s.']],2,()=>{lvl();unlock(3,r,'The ice is gone. You can tell a result from a promise.')})};
- r.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const d=b.closest('[data-m]'),i=+d.dataset.m;if(b.dataset.v===MEMO[i][1]){S.ice[i]=1;save();mark(i);lvl();fin()}else{S.tries[3]++;save();d.lastElementChild.innerHTML='<div class="fb no" style="margin-bottom:0">Ask whether anyone had seen it happen when this was said.</div>'}});
+   ['AI had not delivered the results it had promised.','Yes. The progress was real, and the promises were much bigger. When the gap got too wide, the money left. People call this an AI winter, and it happened again in the late 1980s.']],2,()=>{lvl();unlock(2,r,'The ice is gone. You can tell a result from a promise.')})};
+ r.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const d=b.closest('[data-m]'),i=+d.dataset.m;if(b.dataset.v===MEMO[i][1]){S.ice[i]=1;save();mark(i);lvl();fin()}else{S.tries[2]++;save();d.lastElementChild.innerHTML='<div class="fb no" style="margin-bottom:0">Ask whether anyone had seen it happen when this was said.</div>'}});
  Object.keys(S.ice).forEach(i=>mark(+i));lvl();fin();
 }
 
+/* ---------- lock 4: 1997 ---------- */
+const SKILL=[['Play world-class chess',1,'This is the one job it was built for.'],['Read a stop sign',0,'It had no camera and no program for signs.'],['Hold a conversation',0,'It had no program for language.'],['Recognize a face',0,'It had no camera and no program for faces.']];
+function chess(r){
+ r.innerHTML=`<p>In May 1997, an IBM computer named <b>Deep Blue</b> beat Garry Kasparov, the world chess champion, in a six-game match.</p><h3>The morning after</h3><p>Deep Blue has just beaten the best player in the world. What can it do today?</p>${SKILL.map((m,i)=>`<div class="note" data-m="${i}"><p><b>${m[0]}</b></p><div class="row" style="margin:0"><button class="btn line" data-v="1">It can</button><button class="btn line" data-v="0">It cannot</button></div><div aria-live="polite"></div></div>`).join('')}<div id="k2"></div>`;
+ const mark=i=>{const d=$(`[data-m="${i}"]`,r);d.querySelectorAll('button').forEach(b=>{b.disabled=true;if(+b.dataset.v===SKILL[i][1])b.classList.remove('line')});d.lastElementChild.innerHTML=`<p class="small" style="margin:8px 0 0">${SKILL[i][2]}</p>`};
+ const fin=()=>{if(Object.keys(S.k).length<4||$('#k2').innerHTML)return;ask($('#k2'),3,'k1','How did Deep Blue win?',[
+   ['It understood chess the way Kasparov did.','It did not need to understand anything. Think about what a computer does faster than a person.'],
+   ['It searched through a huge number of moves, very fast, using chess knowledge that people gave it.','Yes. Speed plus rules from experts. An AI that does one kind of job is called narrow AI. Every AI in use today is narrow AI.'],
+   ['It asked other chess players during the match.','It played on its own. Think about what a computer does faster than a person.']],1,()=>unlock(3,r,'A machine can be the best in the world at one thing and useless at the next.'))};
+ r.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled)return;const d=b.closest('[data-m]'),i=+d.dataset.m;if(+b.dataset.v===SKILL[i][1]){S.k[i]=1;save();mark(i);fin()}else{S.tries[3]++;save();d.lastElementChild.innerHTML='<div class="fb no" style="margin-bottom:0">Deep Blue was built for one job. Is this that job?</div>'}});
+ Object.keys(S.k).forEach(i=>mark(+i));fin();
+}
+
 /* ---------- lock 5: 2012 ---------- */
-const PICK=[['A longer list of written rules',0],['Huge amounts of digital data',1],['Enough computing power',1],['A machine that understands people',0],['Better methods for training networks with many layers',1],['More newspaper coverage',0]];
+const PICK=[['More chess champions',0],['Huge amounts of digital data',1],['Fast enough computers',1],['A new name for the field',0],['Better ways to train AI from examples',1],['More newspaper stories',0]];
+const MIX=[4,1,5,0,3,2];
 function exit(r){
- r.innerHTML=`<p>In 2012, a neural network called AlexNet won a major image recognition contest by a wide margin. It was built from the same basic part you trained in 1958: multiply, add, compare, adjust. The old idea was back.</p><h3>What had arrived by 2012?</h3><p>Pick the <b>three</b> things Rosenblatt did not have.</p>${PICK.map((p,i)=>`<button class="opt" aria-pressed="false" data-p="${i}">${p[0]}</button>`).join('')}<button class="btn" id="pk">Check my three</button><div id="po" aria-live="polite"></div><div id="e2"></div>`;
+ r.innerHTML=`<p>In 2012, a program called <b>AlexNet</b> beat every rival at naming what was in a photo. Nobody wrote it rules for what a cat looks like. It learned from more than a million labeled pictures.</p><p>Learning from examples was an old idea from the 1950s. It had to wait for three things.</p><h3>What was missing until then?</h3><p>Pick <b>three</b>.</p>${PICK.map((p,i)=>`<button class="opt" aria-pressed="false" data-p="${i}">${p[0]}</button>`).join('')}<button class="btn" id="pk">Check my three</button><div id="po" aria-live="polite"></div><div id="e2"></div>`;
  const sel=new Set();
- const good=()=>{r.querySelectorAll('[data-p]').forEach(b=>{b.disabled=true;b.classList.remove('sel');if(PICK[b.dataset.p][1])b.classList.add('right')});$('#pk').style.display='none';$('#po').innerHTML='<div class="fb ok">Yes. Data, computing power, and methods. In 1986, a method called backpropagation reached a wide audience. It gave networks with several layers a practical way to learn from their errors. The data and the computing power came later.</div>';layer()};
+ const good=()=>{r.querySelectorAll('[data-p]').forEach(b=>{b.disabled=true;b.classList.remove('sel');if(PICK[b.dataset.p][1])b.classList.add('right')});$('#pk').style.display='none';$('#po').innerHTML='<div class="fb ok">Yes. Data, computers, and training methods. When all three showed up together, the old idea took off. Ten years later, in 2022, ChatGPT reached the public.</div>';code()};
  r.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=b.dataset.p;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel',sel.has(i));b.setAttribute('aria-pressed',sel.has(i))});
- $('#pk').onclick=()=>{if(sel.size!==3){$('#po').innerHTML=`<div class="fb no">Pick exactly three. You have ${sel.size}.</div>`;return}const hit=[...sel].filter(i=>PICK[i][1]).length;if(hit===3){S.a.e1=1;save();good()}else{S.tries[4]++;save();$('#po').innerHTML=`<div class="fb no"><b>${hit} of 3.</b> Think about what a learning machine needs: examples to learn from, a way to do a huge number of small calculations, and a way to adjust more than one layer.</div>`}};
- function layer(){
-  const e=$('#e2');e.innerHTML=`<h3>Use it on the exit</h3><p>The exit is wired to the hallway light. One layer cannot get past 3 of 4. Add a second layer. Two perceptrons look at the switches, and a third one looks at <b>their</b> answers.</p>${S.layer?'':'<button class="btn" id="al">Add the second layer</button>'}<div id="lo"></div>`;
-  if(!S.layer){$('#al').onclick=()=>{S.layer=1;save();G&&G.drawNet([0,0]);layer()};G&&G.drawNet([1,1]);return}
-  $('#lo').innerHTML=`<p>Test all four switch settings.</p><div class="row" style="margin:0 0 12px">${CASES.map((c,i)=>`<button class="btn line" data-c="${i}">${c[0]}, ${c[1]}</button>`).join('')}</div><div id="lt" aria-live="polite"></div><div id="lq"></div>`;
-  const tb=()=>{$('#lt').innerHTML=`<table><thead><tr><th>Switch 1</th><th>Switch 2</th><th>A: is any switch up?</th><th>B: are both up?</th><th>Output: A but not B</th><th>Target</th></tr></thead><tbody>${CASES.map((c,i)=>{if(!S.layerSeen.includes(i))return'';const a=fire(c[0]+c[1]),b=fire(c[0]+c[1]-1),o=fire(a-b);return`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${a}</td><td>${b}</td><td><b>${o}</b></td><td>${HALL[i]}</td></tr>`}).join('')}</tbody></table>`;
-   if(S.layerSeen.length===4&&!$('#lq').innerHTML)ask($('#lq'),4,'e2','Four of four. Why does the second layer work when more training did not?',[
-    ['The third perceptron works with new clues that the first two made.','Yes. "Any switch up" and "both up" are easy for one perceptron each. With those answers as its clues, the last one has an easy job too. Deep learning stacks many layers like this. Here the weights were set for you. Training finds them in a real network.'],
-    ['The second layer has the four answers memorized.','Look at columns A and B. The last perceptron never sees the switches. It sees two simpler answers.'],
-    ['The second layer trains faster.','Speed was not the problem in 1969. One layer could not do it at any speed. Look at columns A and B.']],0,()=>unlock(4,r,'All five locks are open.'))};
-  $('#lo').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;if(!S.layerSeen.includes(i))S.layerSeen.push(i);save();G&&G.drawNet(CASES[i]);tb()});if(S.layerSeen.length)tb();
+ $('#pk').onclick=()=>{if(sel.size!==3){$('#po').innerHTML=`<div class="fb no">Pick exactly three. You have ${sel.size}.</div>`;return}const hit=[...sel].filter(i=>PICK[i][1]).length;if(hit===3){S.a.e1=1;save();good()}else{S.tries[4]++;save();$('#po').innerHTML=`<div class="fb no"><b>${hit} of 3.</b> AlexNet learned from pictures. What would it need a lot of? What would it have to run on? What would it need to get better at?</div>`}};
+ function code(){
+  const e=$('#e2');e.innerHTML='<h3>Enter the exit code</h3><p>The code is the story you just walked through. Choose the six events <b>from first to last</b>.</p><div id="cl"></div><div id="cf" aria-live="polite"></div>';
+  const draw=()=>{$('#cl').innerHTML=(S.order.length?`<ol style="padding-left:24px;margin:0 0 12px">${S.order.map(i=>`<li style="margin-bottom:4px"><b>${EV[i][0]}</b></li>`).join('')}</ol>`:'')+MIX.filter(i=>!S.order.includes(i)).map(i=>`<button class="opt" data-e="${i}">${EV[i][0]}</button>`).join('');G&&G.drawNet()};
+  draw();if(S.order.length===6){unlock(4,r,'The code is right. The exit is open.');return}
+  $('#cl').addEventListener('click',x=>{const b=x.target.closest('[data-e]');if(!b)return;const i=+b.dataset.e;if(i===S.order.length){S.order.push(i);save();draw();$('#cf').innerHTML='';if(S.order.length===6)unlock(4,r,'The code is right. The exit is open.')}else{S.tries[4]++;save();b.classList.add('wrong');$('#cf').innerHTML='<div class="fb no"><b>Something else came first.</b> The years of the locks can help you.</div>'}});
  }
- if(S.a.e1)good();else G&&G.drawNet([1,1]);
+ if(S.a.e1)good();else G&&G.drawNet();
 }
 
 /* ---------- start and report ---------- */
 const hideModal=()=>{$('#modal').classList.remove('on')};
 function intro(){
- const m=$('#modal');m.setAttribute('aria-label','Directions');m.innerHTML=`<div class="sheet"><div class="head"><h1>Escape the Lab: Teach the Machine</h1><p>Unit 1 Lab Sprint. Work on your own. Plan on 30 to 40 minutes.</p></div><div class="body">
- <h2>You are locked in</h2><p>The exit has five locks. Each one comes from a year that changed AI. Open them in order. One of them will not open until you teach a machine to open it.</p>
+ const m=$('#modal');m.setAttribute('aria-label','Directions');m.innerHTML=`<div class="sheet"><div class="head"><h1>Escape the Lab: A History of AI</h1><p>Unit 1 Lab Sprint. Work on your own. Plan on about 20 minutes.</p></div><div class="body">
+ <h2>You are locked in</h2><p>The exit has five locks. Each one comes from a year that changed AI. Open them in order to find out how AI got here.</p>
  <h2>How it works</h2><ul><li>Choose the lock that says <b>Open this lock</b>, or use the buttons at the bottom of the screen. Drag to look around.</li><li>A wrong answer tells you what to look at next. Try again. <b>Wrong tries do not cost points.</b></li><li>Your work saves in this browser on this computer. You can close the page and come back.</li><li>When the exit opens, answer three short questions and save your lab report as a PDF. Submit the PDF in LEO.</li></ul>
  <label for="nm">Your name</label><input id="nm" type="text" autocomplete="name" value="${esc(S.name)}" style="margin:4px 0 6px"><div id="nf" aria-live="polite"></div>
  <div class="row"><button class="btn gold" id="go">${S.step?'Keep going':'Enter the lab'}</button>${S.step||S.name?'<button class="btn line" id="rs">Start over</button>':''}</div>
@@ -458,15 +368,15 @@ function intro(){
  $('#go').onclick=()=>{const v=$('#nm').value.trim();if(!v){$('#nf').innerHTML='<div class="fb no">Type your name so it prints on your report.</div>';$('#nm').focus();return}S.name=v;save();hideModal();nav();if(G)G.home(Math.min(S.step,4))};
  const rs=$('#rs');if(rs)rs.onclick=()=>{if(rs.dataset.sure){const nm=S.name;S=fresh();S.name=nm;save();try{history.replaceState(null,'',location.href)}catch(e){}location.reload()}else{rs.dataset.sure=1;rs.textContent='Erase all my work and start over'}};
 }
-const WQ=['Pick one time the 1958 machine was wrong. Who was at the door, what did the machine say, and which dials turned? Explain why turning those dials helped.','What was your best setting for the hallway light, and which row was still wrong? What happened to the other rows when you tried to fix that one?','A company says, "Our AI learns on its own and will replace your office staff in a year." Pick one event from this lab and use it to write a question you would ask the company. Explain why you would ask it.'];
+const WQ=['Which lock surprised you the most? Say what you thought before and what you know now.','Deep Blue was the best in the world at chess, and it could not read a stop sign. Name one AI tool you use. What is it good at? What can it not do?','A company says, "Our AI will replace your office staff in a year." Use one event from this lab to write a question you would ask the company. Say why you would ask it.'];
 function report(){
  if(!S.done){S.done=new Date().toLocaleString();save()}
  const m=$('#modal');m.setAttribute('aria-label','Lab report');
  m.innerHTML=`<div class="sheet"><div class="head"><h1>You are out. Lab report</h1><p>Unit 1 Lab Sprint: Escape the Lab</p></div><div class="body">
  <p><b>Name:</b> ${esc(S.name)}<br><b>Exit opened:</b> ${esc(S.done)}</p>
- <table><thead><tr><th>Lock</th><th>Result</th><th>Wrong tries (not graded)</th></tr></thead><tbody>${LOCKS.map((l,i)=>`<tr><td style="text-align:left">${l[0]}: ${l[1]}</td><td>${['Found the wrong reply','Trained in 4 passes. Dials: 1, 1, 0','Best with one layer: '+S.x.best+' of 4, from '+S.x.seen.length+' settings','Sorted 5 memos into shown and promised','Two layers: 4 of 4'][i]}</td><td>${S.tries[i]}</td></tr>`).join('')}</tbody></table>
+ <table><thead><tr><th>Lock</th><th>Result</th><th>Wrong tries (not graded)</th></tr></thead><tbody>${LOCKS.map((l,i)=>`<tr><td style="text-align:left">${l[0]}: ${l[1]}</td><td>${['Caught the wrong reply','Named the field','Sorted shown from promised','Saw what narrow AI can and cannot do','Put six events in order'][i]}</td><td>${S.tries[i]}</td></tr>`).join('')}</tbody></table>
  ${WQ.map((q,i)=>`<h2>Question ${i+1}</h2><p id="w${i}l">${q}</p><textarea data-w="${i}" aria-labelledby="w${i}l">${esc(S.written[i])}</textarea><div class="printed">${esc(S.written[i])}</div>`).join('')}
- <p class="noprint small" style="margin-top:10px">Write three to five sentences for each question. Use your own words and what you saw in the lab.</p><div id="rf2" class="noprint" aria-live="polite"></div>
+ <p class="noprint small" style="margin-top:10px">Write two to four sentences for each question. Use your own words and what you saw in the lab.</p><div id="rf2" class="noprint" aria-live="polite"></div>
  <div class="row noprint"><button class="btn gold" id="pr">Save as PDF</button><button class="btn line" id="bk">Back to the lab</button></div>
  <p class="noprint small" style="margin-top:12px">Your print window opens. Choose <b>Save as PDF</b> as the printer. Then submit the PDF to the Lab Sprint 1 folder in LEO.</p>
  <p class="small" style="margin:18px 0 0">This document was drafted with the assistance of an AI tool (Claude, Anthropic) and reviewed and finalized by me before posting.</p></div></div>`;
