@@ -107,8 +107,8 @@ textarea{min-height:96px;resize:vertical}
 <script>
 'use strict';
 /* ---------- state ---------- */
-const KEY='escape-the-lab-v1';
-const fresh=()=>({name:'',step:0,tries:[0,0,0,0,0],a:{},p:{phase:0,pass:1,row:0,w:[0,0,0],log:[],errs:0},x:{w:[1,1,0],seen:[],best:0,ran:0},ice:{},pick:[],layer:0,layerSeen:[],written:['','',''],done:''});
+const KEY='escape-the-lab-v2';
+const fresh=()=>({name:'',step:0,tries:[0,0,0,0,0],a:{},p:{phase:0,t:[],sub:0,pass:1,row:0,w:[0,0,0],log:[],errs:0},x:{w:[1,1,0],seen:[],best:0,ran:0},ice:{},pick:[],layer:0,layerSeen:[],written:['','',''],done:''});
 let S=fresh();
 try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&t.p)S=Object.assign(fresh(),t)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -168,7 +168,7 @@ function room(){
   const ro=cyl(t,.06,.98,M.steel,0,.4,-.2);ro.rotation.z=Math.PI/2;const pp=box(t,.55,.5,.01,M.paper,0,.62,-.25);pp.rotation.x=-.18;
   for(let r=0;r<3;r++)for(let c=0;c<9;c++)cyl(t,.027,.03,M.cream,-.3+c*.072+r*.02,.19-r*.018,.02+r*.09,10);
   cyl(g,.14,.03,M.brass,-1.15,1.01,.6);cyl(g,.015,.5,M.brass,-1.15,1.26,.6);const sh=cyl(g,.09,.16,mat(0x1e6b4a,{emissive:0x0c3a26}),-1.15,1.53,.6,28,.2);sh.castShadow=false;
-  const s=board(g,2.6,1,0,2.35,.02);s.draw((k,W,H)=>{k.fillStyle='#f6f1e3';k.fillRect(0,0,W,H);text(k,'Q: Add 34957 to 70764.',30,72,38,'#222','bold','left');text(k,'(pause, about 30 seconds)',30,130,30,'#666','italic','left');text(k,'A: 105621',30,190,38,'#222','bold','left')});}
+  const s=board(g,2.6,1,0,2.35,.02);s.draw((k,W,H)=>{k.fillStyle='#f6f1e3';k.fillRect(0,0,W,H);text(k,'Judge: Add 34957 to 70764.',30,62,38,'#222','bold','left');text(k,'(about 30 seconds go by)',30,112,30,'#555','italic','left');text(k,'Reply: 105621',30,162,38,'#222','bold','left');text(k,'Is this reply right?',30,218,34,'#a3261a','bold','left')});}
 
  // a perceptron wired on a board. Lamps, dials, needle and wires all show the live numbers.
  function machine(g,y0,labels){
@@ -182,7 +182,7 @@ function room(){
   const out=lamp(2.1,0,.27),pt=new T.PointLight(0xffc95a,0,4);pt.position.set(2.1,0,.7);p.add(pt);
   const s=board(p,5.2,2.15,0,0,.163,200);s.o.renderOrder=2;
   const cur={r:[0,0,0],n:0};
-  return{set(c,w,show){const sm=sumOf(w,c),o=fire(sm);
+  return{set(c,w,show,hideOut){const sm=sumOf(w,c),o=hideOut?0:fire(sm);
     const on=(m,v,col)=>{m.emissive.setHex(v?col:0);m.emissiveIntensity=v?1.3:0};
     c.forEach((v,i)=>{on(inl[i],v&&show,0xffc14a);on(wires[i],v&&show,0xffc14a)});
     [w[0]*c[0],w[1]*c[1],w[2]].forEach((v,i)=>on(wires[2+i],v!==0&&show,v>0?0x4fc07a:0xe0603c));
@@ -190,8 +190,8 @@ function room(){
     cur.tr=w.map(v=>-v*.55);cur.tn=show?-Math.max(-4,Math.min(4,sm))*.34:0;
     s.draw((k,W)=>{const X=x=>(x+2.6)*200,Y=y=>(1.075-y)*200;const f=30;
       labels.forEach((l,i)=>text(k,l+' = '+(show?c[i]:'?'),X(-2.1),Y(ys[i]-.29),f,'#dbe7f2'));
-      ['w1','w2','bias'].forEach((l,i)=>text(k,l+' = '+n(w[i]),X(-1.36),Y(ys[i]+.13),f,'#F2C24a'));
-      text(k,'sum = '+(show?n(sm):'?'),X(.75),Y(-.57),f+4,'#fff');text(k,'output = '+(show?o:'?'),X(2.05),Y(-.45),f+4,'#fff')})},
+      ['dial','dial','bias'].forEach((l,i)=>text(k,l+' = '+n(w[i]),X(-1.36),Y(ys[i]+.13),f,'#F2C24a'));
+      text(k,'sum = '+(show?n(sm):'?'),X(.75),Y(-.57),f+4,'#fff');text(k,'output = '+(show&&!hideOut?o:'?'),X(2.05),Y(-.45),f+4,'#fff')})},
    tick(d){const q=reduce?1:Math.min(1,d*5);dials.forEach((g,i)=>g.rotation.z+=((cur.tr?cur.tr[i]:0)-g.rotation.z)*q);nd.rotation.z+=((cur.tn||0)-nd.rotation.z)*q}}}
  const m58=machine(st[1],1.95,['badge','fire']);box(st[1],5.2,.75,.5,M.wood,0,.4,.3);
  const m69=machine(st[2],1.95,['switch 1','switch 2']);
@@ -294,9 +294,9 @@ function steppers(root,vals,lo,hi,cb){root.querySelectorAll('[data-id]').forEach
 /* ---------- lock 1: 1950 ---------- */
 function typewriter(r){
  r.innerHTML=`<p>Alan Turing asked how you could judge a machine without arguing about what "thinking" means. His answer was a game. A judge trades typed messages with a hidden person and a hidden machine, then tries to tell which is which.</p>
- <div class="note">The page in the typewriter comes from a sample conversation in Turing's 1950 paper.<br><br><b>Q:</b> Add 34957 to 70764.<br>(Pause, about 30 seconds.)<br><b>A:</b> 105621</div>
- <h3>Check the arithmetic</h3><label for="tw">What is 34957 + 70764?</label><div class="row" style="margin-top:6px"><input id="tw" type="text" inputmode="numeric" autocomplete="off" style="width:180px"><button class="btn" id="twb">Check</button></div><div id="two" aria-live="polite"></div><div id="tw2"></div>`;
- const next=()=>{$('#tw').value='105721';$('#tw').disabled=$('#twb').disabled=true;$('#two').innerHTML='<div class="fb ok">Right. The sum is 105721. The typed answer is off by 100, and it took 30 seconds.</div>';
+ <div class="note">This exchange comes from Turing's 1950 paper.<br><br><b>The judge types:</b> Add 34957 to 70764.<br>(About 30 seconds go by.)<br><b>The reply:</b> 105621<br><br>Do not trust the reply. Work it out yourself.</div>
+ <h3>Is the reply right?</h3><label for="tw">What is 34957 + 70764?</label><div class="row" style="margin-top:6px"><input id="tw" type="text" inputmode="numeric" autocomplete="off" style="width:180px"><button class="btn" id="twb">Check</button></div><div id="two" aria-live="polite"></div><div id="tw2"></div>`;
+ const next=()=>{$('#tw').value='105721';$('#tw').disabled=$('#twb').disabled=true;$('#two').innerHTML='<div class="fb ok">Right. The sum is 105721. The reply is off by 100, and it took 30 seconds.</div>';
   ask($('#tw2'),0,'t1','Why would a machine give a slow, wrong answer on purpose?',[
    ['Its arithmetic circuits were weak.','Arithmetic is the easy part for a computer. A fast, perfect answer would give it away. Think about what the judge is looking for.'],
    ['To pass as a person.','Yes. People are slow at sums and make mistakes. The machine in the game is trying to look human, not to be right.'],
@@ -307,57 +307,71 @@ function typewriter(r){
    ['Whether the machine can imitate human conversation','Yes. Sounding human, understanding, and being right are three different things. Keep that in mind the next time a chatbot sounds sure of itself.']],2,()=>
   unlock(0,r,'You know what the test measures, and what it does not.')))};
  if(S.a.sum){next();return}
- const go=()=>{const v=$('#tw').value.replace(/\D/g,'');if(v==='105721'){S.a.sum=1;save();next()}else{S.tries[0]++;save();$('#two').innerHTML=`<div class="fb no"><b>${v==='105621'?'That is the typed answer.':'Not yet.'}</b> Add the hundreds column carefully: 900 + 700, plus what you carried from the tens.</div>`}};
+ const go=()=>{const v=$('#tw').value.replace(/\D/g,'');if(v==='105721'){S.a.sum=1;save();next()}else{S.tries[0]++;save();$('#two').innerHTML=`<div class="fb no"><b>${v==='105621'?'That is the reply you are checking.':'Not yet.'}</b> Add the hundreds column carefully: 900 + 700, plus what you carried from the tens.</div>`}};
  $('#twb').onclick=go;$('#tw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 
 /* ---------- lock 2: 1958 ---------- */
-const DN=['no badge, no fire','no badge, fire','badge, no fire','badge and fire'];
+const DN=['No badge, no fire','No badge, fire','Badge, no fire','Badge and fire'];
+const SCENE=['Someone walks up with no badge. There is no fire.','Someone walks up with no badge. The building is on fire.','Someone walks up with a badge. There is no fire.','Someone walks up with a badge. The building is on fire.'];
+const act=o=>o?'Open':'Stay shut';
+const DIAL=['Badge dial','Fire dial','Bias dial'];
 function machineLock(r){
  const P=S.p;
- r.innerHTML=`<p>In July 1958, Frank Rosenblatt's perceptron taught itself to tell cards marked on the left from cards marked on the right. It took 50 trials. Nobody wrote the rule for it.</p><p>This lock needs its own perceptron. Here is what the door should do:</p>
- <table><thead><tr><th>Who is at the door</th><th>Badge</th><th>Fire</th><th>Target: open?</th></tr></thead><tbody>${CASES.map((c,i)=>`<tr><td style="text-align:left">${DN[i]}</td><td>${c[0]}</td><td>${c[1]}</td><td><b>${DOOR[i]?'1 (open)':'0 (stay shut)'}</b></td></tr>`).join('')}</tbody></table>
- <p><b>The question:</b> can the machine learn this without anyone telling it the rule?</p><div id="work"></div>`;
- draw();
- function table(){return P.log.length?`<table><thead><tr><th>Pass</th><th>Badge</th><th>Fire</th><th>Sum</th><th>Output</th><th>Error</th><th>w1</th><th>w2</th><th>bias</th></tr></thead><tbody>${P.log.map(l=>`<tr class="${l[5]?'err':''}">${l.map(v=>`<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
+ r.innerHTML='<div id="work"></div>';draw();
+ function table(){return P.log.length?`<h3>What has happened so far</h3><table><thead><tr><th>Pass</th><th>Who came</th><th>Sum</th><th>Machine said</th><th>You said</th><th>Dials after<br>(badge, fire, bias)</th></tr></thead><tbody>${P.log.map(l=>`<tr class="${l[5]?'err':''}"><td>${l[0]}</td><td style="text-align:left">${DN[l[1]*2+l[2]]}</td><td>${n(l[3])}</td><td>${act(l[4])}</td><td>${act(l[4]+l[5])}</td><td>${n(l[6])}, ${n(l[7])}, ${n(l[8])}</td></tr>`).join('')}</tbody></table><p class="small">Shaded rows are the ones the machine got wrong.</p>`:''}
+ const no=(id,m)=>{S.tries[1]++;save();$(id).innerHTML=`<div class="fb no"><b>Look again.</b> ${m}</div>`};
+ const top=()=>{panel.scrollTop=0};
  function draw(){
   const w=$('#work'),c=CASES[P.row];
-  if(P.phase===0){w.innerHTML='<button class="btn">Turn the machine on</button>';$('button',w).onclick=()=>{P.phase=1;save();draw()};G&&G.m58.set([0,0],P.w,false);return}
+  if(P.phase===0){ // the student is the teacher and supplies every right answer
+   const k=P.t.length;G&&G.m58.set(CASES[Math.min(k,3)],P.w,false);
+   if(k===0&&!P.hi){w.innerHTML=`<p>In 1958, Frank Rosenblatt showed the public a machine called the <b>perceptron</b>. It learned from its mistakes. Nobody wrote it a rule.</p>
+    <p>The door in front of you has a machine like that. It has one job: <b>open, or stay shut.</b> Right now it knows nothing.</p>
+    <div class="note"><b>Your job is to teach it.</b><ol style="margin:6px 0 0;padding-left:22px"><li>You say what the door should do.</li><li>The machine makes a guess.</li><li>If the guess is wrong, the machine turns its dials a little.</li><li>Repeat until it stops making mistakes.</li></ol></div><button class="btn">Start teaching</button>`;$('button',w).onclick=()=>{P.hi=1;save();draw()};return}
+   if(k<4){w.innerHTML=`<h3>Step 1: You say what the door should do</h3><p>Use common sense. People with a badge may come in. In a fire, the door must open for everyone.</p><p class="small">Situation ${k+1} of 4</p><div class="note" style="font-size:18px"><b>${SCENE[k]}</b></div><button class="opt" data-v="1">Open</button><button class="opt" data-v="0">Stay shut</button><div id="tf" aria-live="polite"></div>`;
+    w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.v===DOOR[k]){P.t.push(DOOR[k]);save();draw()}else no('#tf',k===0?'This person has no badge, and nothing is wrong. Should a stranger get in?':'Read the two reasons to open the door again. Is either one true here?')});return}
+   w.innerHTML=`<h3>Your lesson plan</h3><p>These are the right answers you gave. The machine will never see your reasons. It will only be told right or wrong.</p>
+    <table><thead><tr><th>Who came</th><th>Badge</th><th>Fire</th><th>You said</th></tr></thead><tbody>${CASES.map((q,i)=>`<tr><td style="text-align:left">${DN[i]}</td><td>${q[0]}</td><td>${q[1]}</td><td><b>${act(P.t[i])}</b></td></tr>`).join('')}</tbody></table>
+    <p>The machine reads numbers, so <b>1 means yes</b> and <b>0 means no</b>.</p><p><b>Can it learn your rule if nobody tells it the rule?</b> Find out.</p><button class="btn">Let the machine guess</button>`;$('button',w).onclick=()=>{P.phase=1;P.sub=0;save();draw();top()};return}
   if(P.phase===1){
-   G&&G.m58.set(c,P.w,false);
-   w.innerHTML=`<h3>Pass 1, row ${P.row+1} of 4: ${DN[P.row]}</h3>
-   <div class="note">Badge = <b>${c[0]}</b>, fire = <b>${c[1]}</b>, target = <b>${DOOR[P.row]}</b><br>Dials now: w1 = <b>${n(P.w[0])}</b>, w2 = <b>${n(P.w[1])}</b>, bias = <b>${n(P.w[2])}</b></div>
-   <p>You run the first pass. Do the arithmetic the machine does.</p>
-   ${stepper('s','<b>Sum</b> = badge \u00d7 w1 + fire \u00d7 w2 + bias',null)}${stepper('o','<b>Output</b>: 1 if the sum is more than 0, or else 0',null)}${stepper('e','<b>Error</b> = target \u2212 output',null)}
-   <p style="margin-top:14px"><b>Turn the dials.</b> Add error \u00d7 clue to each weight. Add the error to the bias.</p>
-   ${stepper('a','<b>New w1</b>',P.w[0])}${stepper('b','<b>New w2</b>',P.w[1])}${stepper('c','<b>New bias</b>',P.w[2])}
-   <button class="btn" id="chk">Check this row</button><div id="cf" aria-live="polite"></div>${P.log.length?'<h3>Finished rows</h3>'+table():''}`;
-   const v={s:null,o:null,e:null,a:P.w[0],b:P.w[1],c:P.w[2]};
-   steppers(w,v,-9,9,()=>G&&G.m58.set(c,[v.a,v.b,v.c],false));
-   $('#chk').onclick=()=>{const s=sumOf(P.w,c),o=fire(s),e=DOOR[P.row]-o,nw=learn(P.w,c,e),T={s,o,e,a:nw[0],b:nw[1],c:nw[2]};
-    const H={s:`Sum: ${c[0]} \u00d7 (w1) + ${c[1]} \u00d7 (w2) + bias. Use the numbers on the dials now, before you turn them.`,o:'Output: compare your sum with 0. A sum of exactly 0 is not more than 0.',e:'Error: take the target and subtract the output. It is 1, 0, or \u22121.',a:'New w1: add error \u00d7 badge. If the badge is 0, w1 does not move.',b:'New w2: add error \u00d7 fire. If fire is 0, w2 does not move.',c:'New bias: add the error.'};
-    const bad=Object.keys(T).find(k=>v[k]!==T[k]);w.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
-    if(bad){S.tries[1]++;save();$(`[data-id=${bad}]`,w).classList.add('bad');$('#cf').innerHTML=`<div class="fb no"><b>Look again.</b> ${H[bad]}</div>`;return}
-    P.log.push([1,c[0],c[1],s,o,e,...nw]);G&&G.m58.set(c,P.w,true);if(e)P.errs++;P.w=nw;const was=P.row;P.row++;if(P.row>3){P.row=0;P.pass=2;P.phase=2;P.last=P.errs;P.errs=0}save();
-    const msg=e?`<b>Correct.</b> The machine was wrong about "${DN[was]}," so it changed its own dials.`:`<b>Correct.</b> The machine was right, so nothing moved.`;
-    w.innerHTML=`<div class="fb ok">${msg}</div>${table()}<button class="btn">${P.phase===2?'Finish pass 1':'Next row'}</button>`;const b=$('button',w);b.onclick=()=>{draw();w.scrollIntoView({block:'start'})};b.focus();setTimeout(()=>G&&cur===1&&G.m58.set(c,P.w,true),reduce?0:900)};
+   const sm=sumOf(P.w,c),o=fire(sm),t=P.t[P.row],e=t-o,nw=learn(P.w,c,e);
+   G&&G.m58.set(c,P.w,P.sub>0,P.sub<2);
+   const math=`<table><thead><tr><th style="text-align:left">Clue</th><th>Its number</th><th></th><th>Its dial</th><th></th><th>Result</th></tr></thead><tbody><tr><td style="text-align:left">Badge?</td><td>${c[0]}</td><td>\u00d7</td><td>${n(P.w[0])}</td><td>=</td><td>${n(c[0]*P.w[0])}</td></tr><tr><td style="text-align:left">Fire?</td><td>${c[1]}</td><td>\u00d7</td><td>${n(P.w[1])}</td><td>=</td><td>${n(c[1]*P.w[1])}</td></tr><tr><td style="text-align:left" colspan="4">Bias dial (it always counts)</td><td>=</td><td>${n(P.w[2])}</td></tr></tbody></table>`;
+   let h=`<p class="small" style="margin-bottom:4px">Pass 1, situation ${P.row+1} of 4</p><div class="note"><b>${SCENE[P.row]}</b></div>`;
+   const ok=m=>`<p>\u2713 ${m}</p>`;
+   if(P.sub>0)h+=ok(`The sum is <b>${n(sm)}</b>.`);
+   if(P.sub>1)h+=ok(`The machine says <b>${act(o)}</b>.`);
+   if(P.sub>2)h+=ok(`You said <b>${act(t)}</b>, so the machine is <b>${e?'wrong':'right'}</b>.`);
+   if(P.sub===0)h+=`<h3>Step 2: Add it up</h3><p>${P.row?'The machine uses the dials it has now.':'The dials all start at 0.'} It multiplies each clue by its dial.</p>${math}<label for="sm">Add the three results. What is the sum?</label><div class="row" style="margin-top:6px"><input id="sm" type="text" inputmode="numeric" autocomplete="off" style="width:110px"><button class="btn" id="go2">Check</button></div>`;
+   if(P.sub===1)h+=`<h3>Step 3: What does the machine say?</h3><p>If the sum is <b>more than 0</b>, the machine says Open. If the sum is 0 or less, it says Stay shut.</p><p>The sum is ${n(sm)}.</p><button class="opt" data-v="1">Open</button><button class="opt" data-v="0">Stay shut</button>`;
+   if(P.sub===2)h+=`<h3>Step 4: Is the machine right?</h3><p>The machine says <b>${act(o)}</b>. You said the door should <b>${act(t).toLowerCase()}</b>.</p><button class="opt" data-v="0">It is right</button><button class="opt" data-v="1">It is wrong</button>`;
+   if(P.sub===3&&!e)h+=`<div class="fb ok"><b>Nothing changes.</b> The machine learns only from mistakes.</div><button class="btn" id="nx">${P.row<3?'Next situation':'Finish pass 1'}</button>`;
+   if(P.sub===3&&e)h+=`<h3>Step 5: Fix the dials</h3><p>The sum was ${n(sm)}. The door should have ${e>0?'opened':'stayed shut'}. The machine opens only when the sum is more than 0. Which way should the dials turn?</p><button class="opt" data-v="1">Up, so the sum is bigger next time</button><button class="opt" data-v="-1">Down, so the sum is smaller next time</button>`;
+   if(P.sub===4){const mv=[c[0]*e,c[1]*e,e];h+=ok(`The dials turn <b>${e>0?'up':'down'}</b> by 1.`)+`<table><thead><tr><th style="text-align:left">Dial</th><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>${DIAL.map((d,i)=>`<tr class="${mv[i]?'now':''}"><td style="text-align:left">${d}</td><td>${n(P.w[i])}</td><td>${n(nw[i])}</td><td style="text-align:left;font-weight:normal">${i===2?'It always counts, so it turns.':c[i]?'This clue was yes, so it turns.':'This clue was no, so it stays.'}</td></tr>`).join('')}</tbody></table><p class="small">In your project, you write this step as error = target \u2212 output = ${t} \u2212 ${o} = ${n(e)}.</p><button class="btn" id="nx">${P.row<3?'Next situation':'Finish pass 1'}</button>`;G&&G.m58.set(c,nw,true)}
+   w.innerHTML=h+'<div id="tf" aria-live="polite"></div>'+(P.sub===0?table():'');
+   const step=()=>{P.sub++;save();draw()};
+   if(P.sub===0){const go=()=>{const v=$('#sm').value.trim().replace('\u2212','-');v!==''&&+v===sm?step():no('#tf','Add the three numbers in the Result column.')};$('#go2').onclick=go;$('#sm').onkeydown=x=>{if(x.key==='Enter')go()};if(P.row)$('#sm').focus({preventScroll:true})}
+   const want=P.sub===1?o:P.sub===2?(e?1:0):e;
+   w.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{+b.dataset.v===want?step():no('#tf',P.sub===1?`Is ${n(sm)} more than 0?${sm===0?' Zero is not more than zero.':''}`:P.sub===2?'Compare the two answers in bold. Do they match?':`The door should ${act(t).toLowerCase()}. To do that, the sum has to be ${t?'more than 0':'0 or less'}.`)});
+   const nx=$('#nx');if(nx)nx.onclick=()=>{P.log.push([1,c[0],c[1],sm,o,e,...nw]);if(e)P.errs++;P.w=nw;P.row++;P.sub=0;if(P.row>3){P.row=0;P.pass=2;P.phase=2;P.errs=0}save();draw();top()};
    return}
   if(P.phase===2){
-   const t=w;t.innerHTML=`<h3>Let it train</h3><p>You did pass 1 by hand. The dials ended at w1 = 0, w2 = 1, bias = 1. The machine can run the rest. It stops when a full pass has no errors.</p><p><b>Watch the first row of pass 2.</b> The machine got it right in pass 1.</p>
-    <div class="row" style="margin:0 0 12px"><button class="btn" id="one">Run one row</button><button class="btn line" id="all">Run a full pass</button></div><div id="rf" aria-live="polite"></div>${table()}`;
-   const run=()=>{const c=CASES[P.row],s=sumOf(P.w,c),o=fire(s),e=DOOR[P.row]-o,old=P.w;P.w=learn(P.w,c,e);P.log.push([P.pass,c[0],c[1],s,o,e,...P.w]);if(e)P.errs++;G&&G.m58.set(c,old,true);const m=`Pass ${P.pass}, ${DN[P.row]}: sum ${n(s)}, output ${o}, target ${DOOR[P.row]}. `+(e?'Wrong, so the dials turned.':'Right.');P.row++;let end='';if(P.row>3){end=` <b>Pass ${P.pass} had ${P.errs} error${P.errs===1?'':'s'}.</b>`;if(!P.errs)P.phase=3;P.pass++;P.row=0;P.errs=0}save();return[m+end,c,e]};
+   w.innerHTML=`<h3>Let it train</h3><p>You just took the machine through one <b>pass</b>, which is one trip through all four situations. It can do the rest by itself, the same way. It stops when it gets a full pass with no mistakes.</p><p><b>Watch the first situation.</b> The machine got it right last time.</p>
+    <div class="row" style="margin:0 0 12px"><button class="btn" id="one">Run one situation</button><button class="btn line" id="all">Run a full pass</button></div><div id="rf" aria-live="polite"></div>${table()}`;
+   const run=()=>{const c=CASES[P.row],s=sumOf(P.w,c),o=fire(s),e=P.t[P.row]-o,old=P.w;P.w=learn(P.w,c,e);P.log.push([P.pass,c[0],c[1],s,o,e,...P.w]);if(e)P.errs++;G&&G.m58.set(c,old,true);const m=`<b>${DN[P.row]}.</b> The sum was ${n(s)}, so the machine said ${act(o).toLowerCase()}. `+(e?`Wrong. The dials turned ${e>0?'up':'down'}.`:'Right. Nothing changed.');P.row++;let end='';if(P.row>3){end=` <b>Pass ${P.pass} is done, with ${P.errs} mistake${P.errs===1?'':'s'}.</b>`;if(!P.errs)P.phase=3;P.pass++;P.row=0;P.errs=0}save();return[m+end,c,e]};
    const show=x=>{draw();const f=$('#rf');if(f)f.innerHTML=`<div class="fb ${x[2]?'no':'ok'}">${x[0]}</div>`;setTimeout(()=>G&&cur===1&&G.m58.set(x[1],P.w,true),reduce?0:700)};
    $('#one').onclick=()=>{show(run());$('#one')&&$('#one').focus({preventScroll:true})};$('#all').onclick=()=>{let x;do x=run();while(P.row&&P.phase===2);show(x);$('#all')&&$('#all').focus({preventScroll:true})};return}
   // trained
-  w.innerHTML=`<h3>Trained</h3><div class="fb ok">Pass 4 had no errors. The dials stopped at <b>w1 = 1, w2 = 1, bias = 0</b>.</div>${table()}<div id="q2"></div>`;G&&G.m58.set([1,0],P.w,true);
-  ask($('#q2'),1,'p1','In pass 1, the machine got row 1 right. In pass 2, it got the same row wrong. Why?',[
-   ['The machine forgot what it learned.','It does not store past rows, so there is nothing to forget. Look at the bias before each of those two rows.'],
-   ['Fixing one row changed the dials that every row shares.','Yes. Row 2 raised the bias to 1, and the bias counts in every row. Learning one case can break another, so it takes several passes.'],
-   ['The target for row 1 changed.','The targets never change. Look at the bias before each of those two rows.']],1,()=>
-  ask($('#q2'),1,'p2','Where is the rule "open for a badge or a fire" stored in this machine?',[
-   ['In three numbers on the dials','Yes. Nobody typed the rule. It ended up in w1, w2, and the bias. That is how this machine knows.'],
-   ['In a list of the four examples','The examples are gone after each row. Look at what is left when training stops.'],
-   ['In a sentence a programmer wrote','You watched the whole thing. Nobody wrote the rule. Look at what is left when training stops.']],0,()=>unlock(1,r,'The machine opened the door with a rule nobody wrote.')));
+  w.innerHTML=`<h3>It learned</h3><div class="fb ok">Pass 4 had no mistakes. The badge dial stopped at 1, the fire dial at 1, and the bias dial at 0.</div>${table()}<div id="q2"></div>`;G&&G.m58.set([1,0],P.w,true);
+  ask($('#q2'),1,'p1','In pass 1, the machine got "No badge, no fire" right. In pass 2, it got the same one wrong. Why?',[
+   ['The machine forgot what it learned.','It does not store past visitors, so there is nothing to forget. Look at the bias dial before each of those two guesses.'],
+   ['Fixing one mistake turned a dial that every situation shares.','Yes. The fire mistake turned the bias dial up to 1, and the bias counts every time. Learning one situation can break another. That is why it takes several passes.'],
+   ['The right answer changed.','Your answers never changed. Look at the bias dial before each of those two guesses.']],1,()=>
+  ask($('#q2'),1,'p2','The machine now follows your rule. Where is the rule stored?',[
+   ['In three numbers on the dials','Yes. That is how this machine knows. The rule is three numbers.'],
+   ['In a list of the four examples','Each visitor is gone after the guess. Look at what is left when training stops.'],
+   ['In the reasons you had for your answers','The machine never saw your reasons. It was only told right or wrong. Look at what is left when training stops.']],0,()=>unlock(1,r,'The machine opened the door with a rule nobody wrote.')));
  }
 }
 
@@ -365,8 +379,8 @@ function machineLock(r){
 function hallway(r){
  const X=S.x;const score=w=>CASES.filter((c,i)=>fire(sumOf(w,c))===HALL[i]).length;
  r.innerHTML=`<p>In 1969, Marvin Minsky and Seymour Papert published a book called <i>Perceptrons</i>. It tested what this kind of machine can and cannot do. Here is a small problem of the kind they studied.</p><p><b>The hallway light.</b> There is a switch at each end of the hall. The light is on when exactly one switch is up.</p>
- <div id="ht"></div><h3>Set the dials yourself</h3><p>Find numbers that get all four rows right. Try at least six settings.</p>
- ${stepper('0','<b>w1</b> (switch 1)',X.w[0])}${stepper('1','<b>w2</b> (switch 2)',X.w[1])}${stepper('2','<b>bias</b>',X.w[2])}
+ <div id="ht"></div><h3>You turn the dials this time</h3><p>It is the same machine with a new job. Find dial settings that get all four rows right. Try at least six settings.</p>
+ ${stepper('0','<b>Switch 1 dial</b>',X.w[0])}${stepper('1','<b>Switch 2 dial</b>',X.w[1])}${stepper('2','<b>Bias dial</b>',X.w[2])}
  <p id="hs" aria-live="polite"></p><div id="h2"></div>`;
  let k=0,tm=null;
  function tab(){$('#ht').innerHTML=`<table><thead><tr><th>Switch 1</th><th>Switch 2</th><th>Sum</th><th>Output</th><th>Target</th><th></th></tr></thead><tbody>${CASES.map((c,i)=>{const s=sumOf(X.w,c),o=fire(s);return`<tr class="${o===HALL[i]?'':'err'}"><td>${c[0]}</td><td>${c[1]}</td><td>${n(s)}</td><td>${o}</td><td>${HALL[i]}</td><td>${o===HALL[i]?'right':'<b>wrong</b>'}</td></tr>`}).join('')}</tbody></table>`}
@@ -376,7 +390,7 @@ function hallway(r){
  function part2(){
   const h=$('#h2');h.innerHTML=`<h3>Now let the machine try</h3><p>Maybe it can find numbers you missed. Run the same training that worked on the 1958 door.</p><button class="btn" id="hr">Train for 100 passes</button><div id="ho" aria-live="polite"></div>`;
   const fin=()=>{let w=[0,0,0],best=4,ends=[];for(let p=1;p<=100;p++){let e=0;CASES.forEach((c,i)=>{const d=HALL[i]-fire(sumOf(w,c));if(d)e++;w=learn(w,c,d)});best=Math.min(best,e);if(p<5||p===100)ends.push([p,e,...w])}
-   $('#ho').innerHTML=`<table style="margin-top:12px"><thead><tr><th>Pass</th><th>Errors</th><th>w1</th><th>w2</th><th>bias</th></tr></thead><tbody>${ends.map((q,i)=>`${i===4?'<tr><td colspan="5">the same numbers, pass after pass</td></tr>':''}<tr>${q.map(v=>`<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;$('#hr').disabled=true;
+   $('#ho').innerHTML=`<table style="margin-top:12px"><thead><tr><th>Pass</th><th>Errors</th><th>Switch 1 dial</th><th>Switch 2 dial</th><th>Bias dial</th></tr></thead><tbody>${ends.map((q,i)=>`${i===4?'<tr><td colspan="5">the same numbers, pass after pass</td></tr>':''}<tr>${q.map(v=>`<td>${n(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;$('#hr').disabled=true;
    ask($('#ho'),2,'h1','What did you and the machine both run into?',[
     ['It needs more training passes.','Look at the table. From pass 2 on, every pass ends at the same numbers. Pass 1,000 would match pass 100.'],
     ['No setting of three dials gets all four rows right.','Yes. Each switch has to turn the light on by itself, so each weight has to be big enough alone. With both switches up, the weights add together. The sum gets even bigger, and the light comes on when it should be off.'],
@@ -444,13 +458,13 @@ function intro(){
  $('#go').onclick=()=>{const v=$('#nm').value.trim();if(!v){$('#nf').innerHTML='<div class="fb no">Type your name so it prints on your report.</div>';$('#nm').focus();return}S.name=v;save();hideModal();nav();if(G)G.home(Math.min(S.step,4))};
  const rs=$('#rs');if(rs)rs.onclick=()=>{if(rs.dataset.sure){const nm=S.name;S=fresh();S.name=nm;save();try{history.replaceState(null,'',location.href)}catch(e){}location.reload()}else{rs.dataset.sure=1;rs.textContent='Erase all my work and start over'}};
 }
-const WQ=['Nobody typed a rule into the 1958 machine. How does it know when to open the door? Describe what changed inside it, and when.','The machine learned the door but could not learn the hallway light. What did you see when you set the dials yourself? What does that tell you about training a machine longer?','A company says, "Our AI learns on its own and will replace your office staff in a year." Pick one event from this lab and use it to write a question you would ask the company. Explain why you would ask it.'];
+const WQ=['Pick one time the 1958 machine was wrong. Who was at the door, what did the machine say, and which dials turned? Explain why turning those dials helped.','What was your best setting for the hallway light, and which row was still wrong? What happened to the other rows when you tried to fix that one?','A company says, "Our AI learns on its own and will replace your office staff in a year." Pick one event from this lab and use it to write a question you would ask the company. Explain why you would ask it.'];
 function report(){
  if(!S.done){S.done=new Date().toLocaleString();save()}
  const m=$('#modal');m.setAttribute('aria-label','Lab report');
  m.innerHTML=`<div class="sheet"><div class="head"><h1>You are out. Lab report</h1><p>Unit 1 Lab Sprint: Escape the Lab</p></div><div class="body">
  <p><b>Name:</b> ${esc(S.name)}<br><b>Exit opened:</b> ${esc(S.done)}</p>
- <table><thead><tr><th>Lock</th><th>Result</th><th>Wrong tries (not graded)</th></tr></thead><tbody>${LOCKS.map((l,i)=>`<tr><td style="text-align:left">${l[0]}: ${l[1]}</td><td>${['Turing test measures imitation','Trained: w1 = 1, w2 = 1, bias = 0, on pass 4','Best with one layer: '+S.x.best+' of 4, from '+S.x.seen.length+' settings','Sorted 5 memos into shown and promised','Two layers: 4 of 4'][i]}</td><td>${S.tries[i]}</td></tr>`).join('')}</tbody></table>
+ <table><thead><tr><th>Lock</th><th>Result</th><th>Wrong tries (not graded)</th></tr></thead><tbody>${LOCKS.map((l,i)=>`<tr><td style="text-align:left">${l[0]}: ${l[1]}</td><td>${['Found the wrong reply','Trained in 4 passes. Dials: 1, 1, 0','Best with one layer: '+S.x.best+' of 4, from '+S.x.seen.length+' settings','Sorted 5 memos into shown and promised','Two layers: 4 of 4'][i]}</td><td>${S.tries[i]}</td></tr>`).join('')}</tbody></table>
  ${WQ.map((q,i)=>`<h2>Question ${i+1}</h2><p id="w${i}l">${q}</p><textarea data-w="${i}" aria-labelledby="w${i}l">${esc(S.written[i])}</textarea><div class="printed">${esc(S.written[i])}</div>`).join('')}
  <p class="noprint small" style="margin-top:10px">Write three to five sentences for each question. Use your own words and what you saw in the lab.</p><div id="rf2" class="noprint" aria-live="polite"></div>
  <div class="row noprint"><button class="btn gold" id="pr">Save as PDF</button><button class="btn line" id="bk">Back to the lab</button></div>
