@@ -1,12 +1,12 @@
 # ARIN 310: Introduction to Artificial Intelligence
 
-Interactive demos, activities, and review tools for ARIN 310, organized by subject.
+Interactive demos, activities, assignments, and review tools for ARIN 310, organized by subject.
 
 Live site: https://cynthialmcginnis.github.io/intro-ai/
 
 | Folder | Contents |
 |---|---|
-| `ai-background-and-definition/` | AI Timeline Challenge |
+| `ai-background-and-definition/` | AI Timeline Challenge, Build a Perceptron project, and From Turing to Your Pocket Journal |
 | `machine-learning-and-deep-learning/demos/` | Regression, clustering, neural network, and Build a Brain demos |
 | `machine-learning-and-deep-learning/in-class-activities/` | Sorting and matching activities |
 | `nlp-and-generative-ai/` | Tokenization, embeddings, search, Break a Real NLP Model, and other NLP activities |
