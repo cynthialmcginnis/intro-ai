@@ -247,7 +247,7 @@ function room(){
   C.yaw+=(C.ty-C.yaw)*q;C.pit+=(C.tp-C.pit)*q;C.pos.lerp(C.tpos,q);
   const wide=innerWidth>860,pn=$('#panel').classList.contains('on'),ox=pn&&wide?250:0;C.off+=(ox-C.off)*q;
   // fit the wall to the space that is not covered by the panel
-  const vw=W-(pn&&wide?500:0),vh=H;let f=62;if(C.at>=0){const need=2*Math.atan((C.at===4?3.55:3.2)/4.65*(vh/vw))*180/Math.PI;const part=Math.max(need,44);f=2*Math.atan(Math.tan(part*Math.PI/360)*H/vh)*180/Math.PI;f=Math.min(f,118)}else if(W/H<.8)f=78;
+  const vw=W-(pn&&wide?500:0),vh=H;let f=62;if(C.at>=0){const need=2*Math.atan((C.at===4?3.55:3.2)/4.65*(vh/vw))*180/Math.PI;const part=Math.max(need,54);f=2*Math.atan(Math.tan(part*Math.PI/360)*H/vh)*180/Math.PI;f=Math.min(f,118)}else if(W/H<.8)f=78;
   C.fov+=(f-C.fov)*q;cam.fov=C.fov;cam.setViewOffset(W,H,C.off,0,W,H);cam.position.copy(C.pos);cam.rotation.set(C.pit,-C.yaw,0,'YXZ');cam.updateProjectionMatrix();
   st.forEach(g=>{const s=g.userData.sp;s.intensity+=((g.userData.want||.5)-s.intensity)*q});
   m58.tick(d);m69.tick(d);gauge.tick(d);const want=S.step>4?1.9:0;da+=(want-da)*(reduce?1:Math.min(1,d*1.6));door.rotation.y=da;
