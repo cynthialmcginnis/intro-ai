@@ -6,7 +6,7 @@ Live site: https://cynthialmcginnis.github.io/intro-ai/
 
 | Folder | Contents |
 |---|---|
-| `getting-started/` | Truth or Myth quiz and Journal 0 |
+| `getting-started/` | Truth or Myth escape room, Truth or Myth quiz, and Journal 0 |
 | `ai-background-and-definition/` | How AI Got Here (3D pop-up flipbook), AI Timeline Challenge, Escape the Lab (3D escape room), Build a Perceptron project and worksheet, and From Turing to Your Pocket Journal |
 | `machine-learning-and-deep-learning/demos/` | Regression, clustering, neural network, and Build a Brain demos |
 | `machine-learning-and-deep-learning/in-class-activities/` | Sorting and matching activities |
