@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Class Lab Sprint 2: Predict the Breakdown</title>
+<style>
+:root{--navy:#003366;--gold:#F2A900;--light:#F2F6FA;--ink:#1d2733;--muted:#4f5d6c;--line:#cfdae5;--good:#1b6b3a;--bad:#a12a1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:16px/1.55 Arial,Helvetica,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold);padding:28px 0 24px}
+header p{margin:0;max-width:680px;color:#e6edf5}
+header .kick{font-size:14px;color:#cfdbe8;margin-bottom:4px}
+h1{margin:0 0 10px;font-size:30px;line-height:1.2;text-wrap:balance}
+h2{margin:0 0 8px;font-size:22px;color:var(--navy);line-height:1.25}
+h3{margin:22px 0 6px;font-size:17px;color:var(--navy)}
+p{margin:0 0 12px}
+main{padding:20px 0 40px}
+section{scroll-margin-top:64px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px 20px;margin:0 0 18px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
+nav a{white-space:nowrap;color:var(--navy);text-decoration:none;font-size:14px;font-weight:bold;padding:10px;border-radius:6px}
+nav a:hover{background:var(--light)}
+nav a.done::after{content:" \2713";color:var(--good)}
+label.q{display:block;font-weight:bold;margin:16px 0 6px}
+textarea,input[type=text],input[type=number],select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #8496a8;border-radius:6px;padding:10px}
+textarea{min-height:84px;resize:vertical}
+input[type=number]{width:120px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:bold 16px Arial,Helvetica,sans-serif;color:#fff;background:var(--navy);border:2px solid var(--navy);border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.alt{background:#fff;color:var(--navy)}
+button:disabled{background:#e4e9ee;border-color:#c3ccd5;color:#5d6873;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.lab{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.board{width:100%;display:block}
+.board text{font-family:Arial,Helvetica,sans-serif}
+.say{background:var(--light);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;min-height:50px}
+.say.good{border-color:var(--good)}.say.bad{border-color:var(--bad)}
+.tag{display:inline-block;font-size:13px;background:var(--navy);color:#fff;border-radius:4px;padding:2px 8px;margin-right:6px}.observe .tag{background:var(--gold);color:#1d2733}.observe + textarea{border:2px solid var(--gold)}.min{font-size:14px;font-weight:normal;color:var(--muted)}
+.story{background:var(--light);border-left:5px solid var(--gold);padding:14px 18px;margin:6px 0 18px}.story ul{margin:0 0 12px;padding-left:22px}.story p:last-child{margin:0}
+.need{color:var(--muted);font-size:14px;margin:4px 0 0}
+.math{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff}
+.prio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prio label{font-size:14px;font-weight:bold}
+.modes{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0 0 14px}
+.modes legend{font-weight:bold;margin-bottom:6px;padding:0}
+.modes label{border:1px solid #8496a8;border-radius:6px;padding:10px 14px;cursor:pointer}
+.alone .g,body:not(.alone) .a{display:none}
+.key{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:11px;height:11px;border-radius:50%;background:var(--navy)}.dia{width:11px;height:11px;background:var(--bad);transform:rotate(45deg);margin-left:12px}
+.dial{display:block;margin:12px 0}.dial input{width:100%;height:30px;accent-color:var(--navy)}
+.scroll{overflow-x:auto}.tab summary{cursor:pointer;font-weight:bold;color:var(--navy);padding:12px 0}
+#sheet{display:none}
+footer{color:var(--muted);font-size:14px;padding:0 0 32px}
+@media(max-width:760px){.lab{grid-template-columns:1fr}section{padding:18px 14px}h1{font-size:25px}}
+@page{margin:18mm}
+@media print{
+ body{background:#fff;font-size:12pt}
+ header,nav,main,footer{display:none!important}
+ #sheet{display:block}
+ #sheet h1{font-size:18pt;color:#000}#sheet h2{font-size:13pt;color:#000;margin:14pt 0 4pt;break-after:avoid}
+ #sheet .qa{break-inside:avoid;margin:0 0 9pt}#sheet .ans{white-space:pre-wrap;margin:2pt 0 0;border-left:2pt solid #888;padding-left:8pt}
+ #sheet th{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kick">Introduction to AI: Machine Learning and Deep Learning</p>
+<h1>In-Class Lab Sprint 2: Predict the Breakdown</h1>
+<p>A storm is coming. Four AI models say they can tell you which generators will quit. Watch what each one does, and decide which one you would trust.</p>
+</div></header>
+<nav aria-label="Sprint steps"><div class="wrap">
+<a href="#s0">Start</a><a href="#s1" data-s="1">1. Do nothing</a><a href="#s2" data-s="2">2. By hand</a><a href="#s3" data-s="3">3. Train</a><a href="#s4" data-s="4">4. Test day</a><a href="#s5" data-s="5">5. Explain</a><a href="#s6">Save</a>
+</div></nav>
+<main class="wrap">
+
+<section id="s0">
+<h2>Start here <span class="min">about 5 minutes</span></h2>
+<fieldset class="modes"><legend>How are you doing this sprint?</legend>
+<label><input type="radio" name="mode" value="group" checked> With my group in class</label>
+<label><input type="radio" name="mode" value="alone"> On my own</label></fieldset>
+<p class="g">Use one computer for the whole sprint, because your answers save only on that computer. One person shares the screen and types. At every step, a different person decides what to try and what to write. Plan on 60 minutes.</p>
+<p class="a">Do every step in order and write your prediction before each run. Plan on about 60 minutes. Your answers save in this browser, so you can stop and come back on the same device.</p>
+<label class="q" for="names"><span class="g">Names of everyone in your group</span><span class="a">Your name</span></label>
+<input type="text" id="names" data-k="names" autocomplete="off">
+<h3>The story</h3>
+<div class="story">
+<p>You work in a repair shop on a small island. Your shop takes care of diesel generators, the big machines that make electricity when the power goes out. During a typhoon, they keep the clinic, the water pumps, and the food coolers running.</p>
+<p>Last summer, the generator behind the clinic quit in the middle of a storm. The nurses packed the vaccines in ice chests by flashlight. Afterward, your boss, Chief Reyes, looked at the records. That generator had been shaking hard for weeks. Someone wrote the numbers down. Nobody put them together.</p>
+<p>This year the Chief has a plan. "We don't have time to take every generator apart," she says. "Tell me which ones are going to quit, and we'll fix those first."</p>
+<p>There are two ways to get it wrong:</p>
+<ul><li><strong>You miss one.</strong> You say it is fine, and it quits during the storm. The clinic goes dark.</li><li><strong>You raise a false alarm.</strong> The crew loses a day taking apart a generator that was fine.</li></ul>
+<p>She hands you last year's records and asks: "Can a machine learn to spot the bad ones?"</p>
+</div>
+<h3>How each step works</h3>
+<p><strong>Predict</strong> what will happen. <strong>Run</strong> the model. <strong>Observe</strong>: write what you see on the screen, not why. Then <strong>explain</strong> what you think it means. A wrong prediction does not cost points.</p>
+<div class="lab"><div id="b0"></div><div>
+<h3 style="margin-top:0">The data</h3>
+<p>These are the records for 80 generators. Each mark on the chart is one generator. A mechanic read two sensors on it. Thirty days later, someone wrote down whether it had failed.</p>
+<p><strong>Temperature</strong> runs from 0 to 10. A reading of 5 is normal. An engine that runs too hot can break down. One that runs too cold does not burn all its fuel, and the leftover fuel gums it up. <strong>Vibration</strong> is how hard it shakes, from 0, smooth, to 10, violent.</p>
+<p class="key"><span class="dot"></span> Kept running <span class="dia"></span> Failed</p>
+<h3>The question</h3>
+<p><strong>Given two sensor readings, will this generator fail in the next 30 days?</strong></p>
+<p class="need">The story, the people, and the records are made up for this lesson.</p>
+</div></div>
+<h3>Meet the four AI models</h3>
+<div class="scroll"><table><tr><th>Model</th><th>What it does</th><th>Where you use it</th></tr><tr><td><strong>Model A: Do nothing</strong></td><td>Says every generator is fine. It never looks at the sensors.</td><td>Step 1</td></tr><tr><td><strong>Model B: One neuron</strong></td><td>A perceptron. It has 3 numbers to adjust. First you set them, then the machine does.</td><td>Steps 2 and 3</td></tr><tr><td><strong>Model C: Small network</strong></td><td>A neural network with one hidden layer and 25 numbers to adjust.</td><td>Step 3</td></tr><tr><td><strong>Model D: Big network</strong></td><td>A deep learning model with two hidden layers and 1,801 numbers to adjust.</td><td>Step 3</td></tr></table></div>
+<h3>What type of machine learning is this?</h3>
+<div class="say"><p><strong>Supervised learning.</strong> Every record comes with the right answer: "failed" or "kept running." That answer is called the <strong>label</strong>. The two sensor readings are the <strong>features</strong>, the clues the model uses.</p><p style="margin:0"><strong>Classification.</strong> The model picks one of two categories, "will fail" or "will keep running." If it predicted a number, such as how many days until it fails, that would be regression.</p></div>
+<details class="tab"><summary>See the first 12 records as a table</summary><div id="rows"></div></details>
+</section>
+
+<section id="s1" data-step="1">
+<h2>1. Model A: Do nothing <span class="min">about 5 minutes</span></h2>
+<p>A coworker shrugs. "Most of them never break. Just tell the Chief they are all fine." That is a model too, but it does not learn anything. It ignores both sensors and says "this one will keep running" for every generator, every time.</p>
+<label class="q" for="p1"><span class="tag">Predict</span> What percent of the 80 records will Model A get right?</label>
+<input type="number" id="p1" data-k="p1" min="0" max="100" inputmode="numeric">
+<div class="row"><button id="run1">Run Model A</button></div>
+<p class="need" id="n1">Write your prediction to unlock the model.</p>
+<div class="say" id="o1" aria-live="polite">Its score will appear here.</div>
+<label class="q observe" for="ob1"><span class="tag">Observe</span> Write its accuracy and how many failures it caught. What stands out to you?</label>
+<textarea id="ob1" data-k="ob1" style="min-height:60px"></textarea>
+<label class="q explain" for="q1"><span class="tag">Explain</span> How can a model that looks at nothing get that score? What is it worth to Chief Reyes?</label>
+<textarea id="q1" data-k="q1" style="min-height:60px"></textarea>
+</section>
+
+<section id="s2" data-step="2">
+<h2>2. Model B: One neuron, set by you <span class="min">about 12 minutes</span></h2>
+<p>The Chief is not impressed. "Use the numbers this time." So you build a small model and set it yourself. This is a perceptron, like the one you built in Unit 1. It has two clues. It multiplies each reading by a weight, adds the results, and adds one more number called the bias. If the total is above zero, it predicts "will fail." You set the three numbers, so the machine is not learning yet.</p>
+<div class="lab"><div id="b2"></div><div>
+<label class="q predict" for="p2" style="margin-top:0"><span class="tag">Predict</span> Which sensor should count more, temperature or vibration? Say why.</label>
+<textarea id="p2" data-k="p2" style="min-height:60px"></textarea>
+<p class="need" id="n2">Write your prediction to unlock the sliders.</p>
+<div id="dials"></div>
+<div class="say math" id="o2" aria-live="polite"></div>
+</div></div>
+<p><strong>Your job:</strong> find a setting you would show the Chief. Catch as many failures as you can without too many false alarms. Try at least five settings.</p>
+<p>The shaded area is where your neuron predicts failure. A ring marks every generator it gets wrong. Select a generator to see the arithmetic.</p>
+<div class="say math" id="arith" aria-live="polite">Select a generator on the chart above.</div>
+<label class="q observe" for="ob2"><span class="tag">Observe</span> Move the sliders and watch the edge of the shaded area. What shape is it every time? Where on the chart are the failures that your best setting still missed?</label>
+<textarea id="ob2" data-k="ob2"></textarea>
+<label class="q explain" for="q2"><span class="tag">Explain</span> Why can no setting of these three numbers catch them all?</label>
+<textarea id="q2" data-k="q2" style="min-height:60px"></textarea>
+</section>
+
+<section id="s3" data-step="3">
+<h2>3. Models B, C, and D: The machine sets the numbers <span class="min">about 13 minutes</span></h2>
+<p>You have moved sliders long enough. Now the machine sets the numbers. Training is a loop. The model predicts all 80 records and compares its predictions to the labels. Then it nudges every number a little in the direction that shrinks the error, and it goes again. Train all three on the same 80 records, and watch the chart while each one trains.</p>
+<p>All three use supervised learning. What changes is the kind of model:</p>
+<ul><li><strong>Model B, one neuron:</strong> no hidden layers. This is your perceptron from Step 2, but now the machine sets the numbers.</li><li><strong>Model C, small network:</strong> a neural network with one hidden layer.</li><li><strong>Model D, big network:</strong> a neural network with two hidden layers. More than one hidden layer makes it <strong>deep learning</strong>.</li></ul>
+<div class="lab"><div id="b3"></div><div>
+<label class="q predict" for="p3" style="margin-top:0"><span class="tag">Predict</span> Which one will score highest on these 80 records: Model B, C, or D? Say why.</label>
+<textarea id="p3" data-k="p3" style="min-height:60px"></textarea>
+<p class="need">To see a model again, train it again. You get the same result each time.</p>
+<div class="row"><button id="t0">Train Model B: one neuron (3 numbers)</button><button id="t1" class="alt">Train Model C: small network (25 numbers)</button><button id="t2" class="alt">Train Model D: big network (1,801 numbers)</button></div>
+<p class="need" id="n3">Write your prediction to unlock training.</p>
+<div class="say math" id="o3" aria-live="polite">Nothing is trained yet.</div>
+<div id="curve"></div>
+</div></div>
+<h3>Scores on the 80 training records</h3>
+<div class="scroll" id="tab3"></div>
+<p class="need">Caught means failures the model predicted. A false alarm is a healthy generator the model said would fail. Model B is in the table twice: set by you, and set by the machine.</p>
+<label class="q observe" for="ob3"><span class="tag">Observe</span> Describe the shaded area for Models B, C, and D. How does the shape change as the model gets bigger? What did the error line do while it trained?</label>
+<textarea id="ob3" data-k="ob3"></textarea>
+<label class="q explain" for="q3"><span class="tag">Explain</span> Look at the smallest pieces of the shaded area for Model D, the big network. What do you think it learned?</label>
+<textarea id="q3" data-k="q3" style="min-height:60px"></textarea>
+</section>
+
+<section id="s4" data-step="4">
+<h2>4. Storm warning: 200 generators no model has seen <span class="min">about 13 minutes</span></h2>
+<p>A typhoon is three days out. Other shops in the islands hear about your models and send sensor readings for 200 more generators, the same type as yours. Training is over, so the numbers inside each model stay the same. Each model predicts all 200, and then you find out what really happened.</p>
+<p>These are the four models you are testing:</p>
+<div class="scroll"><table><tr><th>Model</th><th>What it does</th></tr><tr><td><strong>Model A: Do nothing</strong></td><td>Says every generator is fine. It never looks at the sensors.</td></tr><tr><td><strong>Model B: One neuron</strong></td><td>A perceptron. It has 3 numbers to adjust. First you set them, then the machine does.</td></tr><tr><td><strong>Model C: Small network</strong></td><td>A neural network with one hidden layer and 25 numbers to adjust.</td></tr><tr><td><strong>Model D: Big network</strong></td><td>A deep learning model with two hidden layers and 1,801 numbers to adjust.</td></tr></table></div>
+<p>Model B is tested twice: once with the numbers you set in Step 2, and once with the numbers the machine set in Step 3.</p>
+<div class="lab"><div id="b4"></div><div>
+<label class="q predict" for="p4" style="margin-top:0"><span class="tag">Predict</span> Which one will score highest on the 200 new generators: Model A, B, C, or D? Which score will drop the most from training?</label>
+<textarea id="p4" data-k="p4" style="min-height:60px"></textarea>
+<div class="row"><button id="test">Test all four models</button></div>
+<p class="need" id="n4">Write your prediction to unlock the test.</p>
+<div class="row" id="views" hidden><label for="view"><strong>Show on the chart:</strong></label><select id="view" style="width:auto;max-width:100%"></select></div>
+<div class="say" id="o4" aria-live="polite">The test results will appear here.</div>
+</div></div>
+<h3>Training score next to test score</h3>
+<div class="scroll" id="tab4"></div>
+<div id="sure4" hidden><h3>Sure of itself, and wrong</h3><div class="say math" id="o4b"></div></div>
+<label class="q observe" for="ob4"><span class="tag">Observe</span> Compare the two accuracy columns for Models A, B, C, and D. Whose score changed the most, and by how much? Then use the menu next to the chart to look at each model. Where are its mistakes?</label>
+<textarea id="ob4" data-k="ob4"></textarea>
+<label class="q explain" for="q4"><span class="tag">Explain</span> Why did that score change so much? Which one would you give Chief Reyes before the storm: Model A, B, C, or D? Say why.</label>
+<textarea id="q4" data-k="q4" style="min-height:60px"></textarea>
+<div id="told" class="say" hidden><strong>Something you were not told.</strong> A few of the 80 records from last year were written down wrong, as happens in real life. Model D, the big network, bent itself around them. Go back to your explanation. Would you change it? Add to it if you want.</div>
+<p class="need" id="ntold">There is one more fact about the training records. It opens after you run the test and answer both questions.</p>
+</section>
+
+<section id="s5" data-step="5">
+<h2>5. Explain it without the models <span class="min">about 8 minutes</span></h2>
+<p>Answer these from your own understanding. Nothing on this page gives you the answer.</p>
+<label class="q explain" for="q5"><span class="tag">Explain</span> After the storm, a company calls. It wants to sell Chief Reyes a model that is "98 percent accurate at spotting generators that are about to fail." Write two questions she should ask before she buys it.</label>
+<textarea id="q5" data-k="q5"></textarea>
+<label class="q explain" for="q6"><span class="tag">Explain</span> Model D was almost completely sure of an answer that was wrong. What does a confidence score tell you, and what does it not tell you?</label>
+<textarea id="q6" data-k="q6"></textarea>
+
+
+</section>
+
+<section id="s6">
+<h2>Save and submit</h2>
+<div class="say" id="left" aria-live="polite"></div>
+<div class="row"><button id="save">Save my answers as a PDF</button><button id="clear" class="alt">Clear everything</button></div>
+<p>In the print window, choose <strong>Save as PDF</strong>. Your answers and model scores print on a clean sheet. Submit that PDF where your instructor tells you.</p>
+<p class="g"><strong>Groups:</strong> send the PDF to everyone in your group. Each person submits it.</p>
+<p id="sure" hidden><strong>This erases every answer and result on this device.</strong> <button id="yes">Erase it all</button> <button id="no" class="alt">Keep my work</button></p>
+</section>
+</main>
+<footer class="wrap">Created by Cynthia McGinnis. Drafted with the assistance of an AI tool (Claude, Anthropic), then reviewed and finalized by the instructor. Your answers stay in this browser and are not sent anywhere.</footer>
+<div id="sheet"></div>
+
+<script>
+(function(){
+"use strict";
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function norm(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.283185*r())}
+function make(seed,n,noise){var r=rng(seed),d=[];while(d.length<n){var a=5+2.3*norm(r),b=4.2+2*norm(r);if(a<.2||a>9.8||b<.2||b>9.8)continue;a=Math.round(a*10)/10;b=Math.round(b*10)/10;var m=b-(8.6-.42*(a-5)*(a-5));if(Math.abs(m)<.35)continue;var y=m>0?1:0;if(r()<noise)y=1-y;d.push([a,b,y])}return d}
+function net(sz,seed){var r=rng(seed),L=[];for(var i=1;i<sz.length;i++){var W=[];for(var j=0;j<sz[i];j++){var w=[];for(var k=0;k<=sz[i-1];k++)w.push(k<sz[i-1]?norm(r)*Math.sqrt(2/(sz[i-1]+sz[i]))*(i==1&&sz.length>2?2.2:1):(sz.length>2?norm(r)*.5:0));W.push(w)}L.push(W)}return L}
+function fwd(L,x,keep){var a=x,A=[a];for(var i=0;i<L.length;i++){var o=[];for(var j=0;j<L[i].length;j++){var w=L[i][j],s=w[a.length];for(var k=0;k<a.length;k++)s+=w[k]*a[k];o.push(i==L.length-1?1/(1+Math.exp(-s)):Math.tanh(s))}a=o;A.push(a)}return keep?A:a[0]}
+function sc(p){return[(p[0]-5)/5,(p[1]-5)/5]}
+function trainer(L,D,lr,l2){var M=L.map(l=>l.map(w=>w.map(()=>0))),V=L.map(l=>l.map(w=>w.map(()=>0))),t=0;
+ return function(ep){for(var e=0;e<ep;e++){t++;var G=L.map(l=>l.map(w=>w.map(()=>0)));
+  D.forEach(function(p){var A=fwd(L,sc(p),1),d=[A[A.length-1][0]-p[2]];for(var i=L.length-1;i>=0;i--){var a=A[i],nd=a.map(()=>0);for(var j=0;j<L[i].length;j++){var w=L[i][j],g=G[i][j];for(var k=0;k<a.length;k++){g[k]+=d[j]*a[k];nd[k]+=d[j]*w[k]}g[a.length]+=d[j]}d=nd.map((v,k)=>v*(1-a[k]*a[k]))}});
+  for(var i=0;i<L.length;i++)for(var j=0;j<L[i].length;j++)for(var k=0;k<L[i][j].length;k++){var g=G[i][j][k]/D.length+l2*L[i][j][k];M[i][j][k]=.9*M[i][j][k]+.1*g;V[i][j][k]=.999*V[i][j][k]+.001*g*g;L[i][j][k]-=lr*(M[i][j][k]/(1-Math.pow(.9,t)))/(Math.sqrt(V[i][j][k]/(1-Math.pow(.999,t)))+1e-8)}}}}
+function score(f,D){var c=[0,0,0,0];D.forEach(p=>{var y=f(p)>=.5;c[p[2]?(y?0:1):(y?2:3)]++});return{acc:(c[0]+c[3])/D.length*100,caught:c[0]+'/'+(c[0]+c[1]),fa:c[2]}}
+
+var TRAIN=make(42,80,.07),TEST=make(1042,200,.02),KEY="lab-sprint-2-v3";
+var MODELS=[{n:"Model B: One neuron, set by the machine",sz:[2,1],ep:800,lr:.03,l2:0,c:"3"},{n:"Model C: Small network",sz:[2,6,1],ep:1500,lr:.02,l2:.004,c:"25"},{n:"Model D: Big network",sz:[2,40,40,1],ep:2500,lr:.02,l2:0,c:"1,801"}];
+var $=function(i){return document.getElementById(i)};
+var fresh=function(){return{a:{},mode:"group",d:[0,0,-5],moved:0,none:false,nets:[null,null,null],tr:[null,null,null],test:null}};
+var st=fresh();
+try{var old=JSON.parse(localStorage.getItem(KEY));if(old&&old.a)st=Object.assign(fresh(),old)}catch(e){}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function none(){return 0}
+function hand(p){return 1/(1+Math.exp(-total(p)))}
+function total(p){return st.d[0]*p[0]+st.d[1]*p[1]+st.d[2]}
+function netf(i){var L=st.nets[i];return function(p){return fwd(L,sc(p))}}
+function sc2(f,D){var s=score(f,D),c=s.caught.split("/");return{acc:s.acc,c:+c[0],of:+c[1],fa:s.fa}}
+function pct(n){return(Math.round(n*10)/10)+"%"}
+function line(s){return"Accuracy "+pct(s.acc)+". Caught "+s.c+" of "+s.of+" failures. False alarms: "+s.fa+"."}
+function make2(t,x,p,c){var e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;if(p)p.appendChild(e);return e}
+
+/* ---------- charts ---------- */
+var W=440,L0=44,T0=10,S=386;
+function Chart(id,data,pick){var c=make2("canvas",undefined,$(id));c.className="board";c.setAttribute("role","img");var r=2;c.width=W*r;c.height=W*r;this.c=c;this.g=c.getContext("2d");this.g.scale(r,r);this.D=data;this.f=null;this.sel=null;var self=this;
+  if(pick){c.style.cursor="pointer";c.addEventListener("click",function(e){var b=c.getBoundingClientRect(),x=((e.clientX-b.left)/b.width*W-L0)/S*10,y=10-((e.clientY-b.top)/b.height*W-T0)/S*10,best=null,m=.6;self.D.forEach(function(p,i){var d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;best=i}});if(best!==null){self.sel=best;self.draw();pick(best)}})}
+  this.draw()}
+Chart.prototype.draw=function(){var g=this.g,f=this.f,D=this.D,n=52,q=S/n,i,j;g.clearRect(0,0,W,W);g.fillStyle="#fff";g.fillRect(L0,T0,S,S);
+  if(f){g.fillStyle="#f7d9a0";for(i=0;i<n;i++)for(j=0;j<n;j++)if(f([(i+.5)*10/n,(j+.5)*10/n])>=.5)g.fillRect(L0+i*q,T0+S-(j+1)*q,q+.6,q+.6)}
+  g.strokeStyle="#d5dfe8";g.lineWidth=1;g.fillStyle="#4f5d6c";g.font="14px Arial";g.textAlign="center";
+  for(i=0;i<=10;i+=2){var X=L0+i*S/10,Y=T0+S-i*S/10;g.beginPath();g.moveTo(X,T0);g.lineTo(X,T0+S);g.moveTo(L0,Y);g.lineTo(L0+S,Y);g.stroke();g.fillText(i,X,T0+S+17);g.fillText(i,L0-14,Y+5)}
+  g.strokeStyle="#6b7c8d";g.strokeRect(L0,T0,S,S);g.fillText("Temperature (5 is normal)",L0+S/2,T0+S+36);g.save();g.translate(13,T0+S/2);g.rotate(-Math.PI/2);g.fillText("Vibration",0,0);g.restore();
+  var wrong=0;D.forEach(function(p,i){var x=L0+p[0]*S/10,y=T0+S-p[1]*S/10,bad=f&&((f(p)>=.5)!==!!p[2]);if(bad)wrong++;
+    g.fillStyle=p[2]?"#a12a1c":"#003366";g.beginPath();if(p[2]){g.moveTo(x,y-7);g.lineTo(x+7,y);g.lineTo(x,y+7);g.lineTo(x-7,y);g.closePath()}else g.arc(x,y,4.3,0,7);g.fill();
+    if(bad){g.strokeStyle="#111";g.lineWidth=1.8;g.beginPath();g.arc(x,y,10.5,0,7);g.stroke()}},this);
+  if(this.sel!==null){var p=D[this.sel];g.strokeStyle="#111";g.lineWidth=2.5;g.strokeRect(L0+p[0]*S/10-14,T0+S-p[1]*S/10-14,28,28)}
+  this.c.setAttribute("aria-label","Chart of "+D.length+" generators by temperature and vibration. "+(f?"The model gets "+wrong+" wrong.":D.filter(function(p){return p[2]}).length+" failed."))};
+var C0=new Chart("b0",TRAIN),C2=new Chart("b2",TRAIN,function(i){sel=i;arith()}),C3=new Chart("b3",TRAIN),C4=new Chart("b4",TEST),sel=null;
+(function(){var t=make2("table",undefined,$("rows")),r=make2("tr",undefined,t);["Temperature","Vibration","What happened"].forEach(function(h){make2("th",h,r)});TRAIN.slice(0,12).forEach(function(p){r=make2("tr",undefined,t);make2("td",p[0].toFixed(1),r);make2("td",p[1].toFixed(1),r);make2("td",p[2]?"Failed":"Kept running",r)})})();
+
+/* ---------- gates and progress ---------- */
+var busy=false;
+function has(k){return String(st.a[k]||"").trim().length>0}
+function allTrained(){return st.tr.every(Boolean)}
+function gates(){$("run1").disabled=!has("p1");$("n1").hidden=has("p1");
+  $("dials").querySelectorAll("input").forEach(function(i){i.disabled=!has("p2")});$("n2").hidden=has("p2");
+  [0,1,2].forEach(function(i){$("t"+i).disabled=!has("p3")||busy});$("n3").hidden=has("p3");
+  $("test").disabled=!has("p4")||!allTrained()||busy;$("n4").hidden=has("p4")&&allTrained();$("n4").textContent=allTrained()?"Write your prediction to unlock the test.":"Train Models B, C, and D in Step 3 first.";var ok=st.test&&has("ob4")&&has("q4");$("told").hidden=!ok;$("ntold").hidden=!!ok;progress()}
+var NEED=[["names", "Start: names"], ["p1", "Step 1: predict"], ["ob1", "Step 1: observe"], ["q1", "Step 1: explain"], ["p2", "Step 2: predict"], ["ob2", "Step 2: observe"], ["q2", "Step 2: explain"], ["p3", "Step 3: predict"], ["ob3", "Step 3: observe"], ["q3", "Step 3: explain"], ["p4", "Step 4: predict"], ["ob4", "Step 4: observe"], ["q4", "Step 4: explain"], ["q5", "Step 5: two questions"], ["q6", "Step 5: confidence"]];
+function progress(){var m=NEED.filter(function(n){return!has(n[0])}).map(function(n){return n[1]});if(!st.none)m.push("Step 1: run Model A");if(!st.moved)m.push("Step 2: move the sliders");if(!allTrained())m.push("Step 3: train Models B, C, and D");if(!st.test)m.push("Step 4: test all four models");
+  $("left").textContent=m.length?"Still to do ("+m.length+"): "+m.join("; ")+".":"Everything is complete. Save your PDF.";
+  document.querySelectorAll("nav a[data-s]").forEach(function(a){a.classList.toggle("done",!m.some(function(t){return t.indexOf("Step "+a.dataset.s)===0}))})}
+function say(id,t,k){var e=$(id);e.textContent=t;e.classList.toggle("good",k==="good");e.classList.toggle("bad",k==="bad")}
+
+/* ---------- step 1 and 2 ---------- */
+function show1(){say("o1",line(sc2(none,TRAIN))+" You predicted "+st.a.p1+"%.")}
+$("run1").onclick=function(){st.none=true;keep();show1();gates()};
+[["Weight on temperature",-3,3,.1],["Weight on vibration",-3,3,.1],["Bias",-20,20,.5]].forEach(function(d,i){var l=make2("label",undefined,$("dials"),"dial"),s=make2("span",d[0]+": ",l),v=make2("strong","",s),r=make2("input",undefined,l);r.type="range";r.min=d[1];r.max=d[2];r.step=d[3];r.value=st.d[i];v.textContent=st.d[i];
+  r.addEventListener("input",function(){st.d[i]=+r.value;v.textContent=r.value;st.moved=1;st.test=null;keep();dial();tables();gates()})});
+function dial(){C2.f=hand;C2.draw();say("o2",line(sc2(hand,TRAIN)));arith()}
+function arith(){if(sel===null)return;var p=TRAIN[sel],t=total(p),y=t>=0;say("arith","Temperature "+p[0].toFixed(1)+", vibration "+p[1].toFixed(1)+". Total = ("+st.d[0]+" x "+p[0].toFixed(1)+") + ("+st.d[1]+" x "+p[1].toFixed(1)+") + ("+st.d[2]+") = "+(Math.round(t*10)/10)+". "+(y?"That is not below zero, so the neuron predicts it will fail.":"That is below zero, so the neuron predicts it will keep running.")+" It "+(p[2]?"failed":"kept running")+", so the prediction was "+(y===!!p[2]?"right.":"wrong."))}
+
+/* ---------- step 3 ---------- */
+function loss(L){var s=0;TRAIN.forEach(function(p){var o=Math.min(1-1e-9,Math.max(1e-9,fwd(L,sc(p))));s-=p[2]?Math.log(o):Math.log(1-o)});return s/TRAIN.length}
+function train(i){var M=MODELS[i],L=net(M.sz,47),step=trainer(L,TRAIN,M.lr,M.l2),done=0,hist=[loss(L)],chunk=M.ep/50;busy=true;st.test=null;st.tr[i]=null;st.nets[i]=null;tables();gates();C3.f=function(p){return fwd(L,sc(p))};
+  (function go(){step(chunk);done+=chunk;hist.push(loss(L));if(hist.length%3===0||done>=M.ep)C3.draw();curve(hist,M.ep);say("o3",M.n+": round "+done+" of "+M.ep+". "+line(sc2(C3.f,TRAIN)));
+    if(done<M.ep){setTimeout(go,16);return}
+    busy=false;st.nets[i]=L;st.tr[i]=sc2(C3.f,TRAIN);var x="";
+    if(i===0){var w=L[0][0],a=w[0]/5,b=w[1]/5,c=w[2]-w[0]-w[1];x=" It settled on temperature weight "+a.toFixed(1)+", vibration weight "+b.toFixed(1)+", and bias "+c.toFixed(1)+". Compare those to the numbers you set."}
+    say("o3",M.n+", after "+M.ep+" rounds. "+line(st.tr[i])+x);keep();tables();gates()})()}
+[0,1,2].forEach(function(i){$("t"+i).onclick=function(){train(i)}});
+function curve(h,ep){var o=$("curve");o.textContent="";var NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 400 150");s.setAttribute("width","100%");s.setAttribute("role","img");s.setAttribute("aria-label","Training error, from "+h[0].toFixed(2)+" down to "+h[h.length-1].toFixed(2));o.appendChild(s);
+  function t(x,y,a,v){var e=document.createElementNS(NS,"text");e.setAttribute("x",x);e.setAttribute("y",y);e.setAttribute("text-anchor",a);e.setAttribute("font-size",14);e.setAttribute("fill","#4f5d6c");e.textContent=v;s.appendChild(e)}
+  var mx=Math.max.apply(0,h),l=document.createElementNS(NS,"polyline");l.setAttribute("points",h.map(function(v,i){return(4+i*392/50).toFixed(1)+","+(122-v/mx*92).toFixed(1)}).join(" "));l.setAttribute("fill","none");l.setAttribute("stroke","#003366");l.setAttribute("stroke-width",3);
+  var b=document.createElementNS(NS,"line");[["x1",4],["x2",396],["y1",122],["y2",122],["stroke","#8496a8"]].forEach(function(k){b.setAttribute(k[0],k[1])});s.appendChild(b);s.appendChild(l);t(4,16,"start","Error on the training records (lower is better)");t(4,142,"start","Round 1");t(396,142,"end","Round "+ep)}
+
+/* ---------- tables, step 4 ---------- */
+function list(){var a=[["Model A: Do nothing",none,"0"],["Model B: One neuron, set by you",hand,"3"]];MODELS.forEach(function(m,i){a.push([m.n,st.nets[i]?netf(i):null,m.c])});return a}
+function table(id,head,rows){var h=$(id);h.textContent="";var t=make2("table",undefined,h),r=make2("tr",undefined,t);head.forEach(function(x){make2("th",x,r)});rows.forEach(function(w){r=make2("tr",undefined,t);w.forEach(function(x){make2("td",x,r)})})}
+function tables(){table("tab3",["Model","Numbers it can adjust","Accuracy","Failures caught","False alarms"],list().map(function(m){if(!m[1])return[m[0],m[2],"Not trained","",""];var s=sc2(m[1],TRAIN);return[m[0],m[2],pct(s.acc),s.c+" of "+s.of,s.fa]}));
+  table("tab4",["Model","Accuracy in training","Accuracy on new generators","Failures caught (new)","False alarms (new)"],list().map(function(m){if(!m[1])return[m[0],"Not trained","","",""];var a=sc2(m[1],TRAIN);if(!st.test)return[m[0],pct(a.acc),"Not tested","",""];var b=sc2(m[1],TEST);return[m[0],pct(a.acc),pct(b.acc),b.c+" of "+b.of,b.fa]}));
+  $("sure4").hidden=!st.test;$("views").hidden=!st.test;if(!st.test){C4.f=null;C4.sel=null;C4.draw();$("o4").textContent="The test results will appear here."}}
+function showTest(v){var m=list()[v];if(!st.test||!allTrained())return;C4.f=m[1];C4.sel=null;var big=netf(2),worst=0,wi=null;TEST.forEach(function(p,i){var o=big(p),c=Math.max(o,1-o);if((o>=.5)!==!!p[2]&&c>worst){worst=c;wi=i}});
+  if(v===4&&wi!==null)C4.sel=wi;C4.draw();say("o4",m[0]+" on the 200 new generators. "+line(sc2(m[1],TEST)));
+  if(wi!==null){var p=TEST[wi],o=big(p),c=Math.floor(worst*1000)/10;$("o4b").textContent="Model D, the big network, looked at a new generator with temperature "+p[0].toFixed(1)+" and vibration "+p[1].toFixed(1)+". It was "+(c>=99.9?"more than 99.9":c)+"% sure the generator would "+(o>=.5?"fail":"keep running")+". The generator "+(p[2]?"failed":"kept running")+"."+(v===4?" It has a square around it on the chart.":"")}
+  }
+$("test").onclick=function(){st.test=1;keep();tables();$("view").value="4";showTest(4);gates()};
+list().forEach(function(m,i){$("view").add(new Option(m[0],i))});$("view").onchange=function(){showTest(+this.value)};
+
+/* ---------- answers, mode, save ---------- */
+document.querySelectorAll("[data-k]").forEach(function(e){e.value=st.a[e.dataset.k]||"";e.addEventListener("input",function(){st.a[e.dataset.k]=e.value;keep();gates()})});
+function mode(){document.body.classList.toggle("alone",st.mode==="alone")}
+document.querySelectorAll("[name=mode]").forEach(function(r){r.checked=r.value===st.mode;r.addEventListener("change",function(){st.mode=r.value;keep();mode()})});
+function sheet(){var h=$("sheet");h.textContent="";make2("h1","In-Class Lab Sprint 2: Predict the Breakdown",h);make2("p",(st.mode==="alone"?"Name: ":"Group: ")+(st.a.names||"(blank)"),h);make2("p","Completed "+(st.mode==="alone"?"individually":"with a group")+". Saved "+new Date().toLocaleDateString()+".",h);
+  make2("h2","Model scores",h);h.appendChild($("tab4").firstChild.cloneNode(true));make2("p","Model B, numbers set by you: temperature weight "+st.d[0]+", vibration weight "+st.d[1]+", bias "+st.d[2]+".",h);
+  make2("h2","Answers",h);document.querySelectorAll("[data-k]").forEach(function(e){if(e.dataset.k==="names")return;var q=make2("div",undefined,h,"qa");make2("strong",(({"1":"Step 1, ","2":"Step 2, ","3":"Step 3, ","4":"Step 4, ","5":"Step 5, ","6":"Step 5, "})[e.id.slice(-1)])+document.querySelector('label[for="'+e.id+'"]').textContent.trim().replace(/^(Predict|Observe|Explain) /,"$1: "),q);make2("p",st.a[e.dataset.k]||"(no answer)",q,"ans")})}
+window.addEventListener("beforeprint",sheet);
+$("save").onclick=function(){sheet();window.print()};
+$("clear").onclick=function(){$("sure").hidden=false;$("no").focus()};
+$("no").onclick=function(){$("sure").hidden=true;$("clear").focus()};
+$("yes").onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.hash="";location.reload()};
+mode();dial();tables();if(st.none)show1();if(st.tr[1]||st.tr[2]||st.tr[0]){var k=st.tr[2]?2:st.tr[1]?1:0;C3.f=netf(k);C3.draw();say("o3",MODELS[k].n+". "+line(st.tr[k]))}if(st.test&&allTrained()){$("view").value="4";showTest(4)}gates();
+})();
+</script>
+</body>
+</html>
