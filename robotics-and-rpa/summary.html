@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6 Summary</title>
+<style>body{margin:0;padding:20px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#222;background:#fff;overflow-wrap:anywhere}.back{max-width:900px;margin:0 auto 14px;font-size:15px}.back a{color:#003366}body>div{margin-left:auto!important;margin-right:auto!important}@media print{.back{display:none}}</style>
+</head>
+<body>
+<p class="back"><a href="../index.html">Back to all course materials</a></p>
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:820px;margin:0 auto;background-color:#ffffff;color:#222222;font-size:16px;line-height:1.6;">
+<h1 style="font-family:Arial,Helvetica,sans-serif;background-color:#0f3265;color:#ffffff;font-size:20px;font-weight:bold;padding:14px 18px;margin:0 0 18px 0;border-bottom:4px solid #F2A900;">Unit 6 Summary &#127937;</h1>
+<p style="margin:0 0 12px 0;">In Unit 5 you asked how a system decides what to show you. In this unit the system got a body. The question was: <strong>How does a machine sense, decide, and move, and what happens when it gets it wrong?</strong></p>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">Looking back</h2>
+<p style="margin:0 0 12px 0;"><strong>Every robot runs the same loop.</strong> It senses, plans, and acts. Then it senses again to see what changed. That feedback lets it fix a stumble or go around a person who walks in front of it.</p>
+<p style="margin:0 0 12px 0;"><strong>Sensors set the limit.</strong> A camera gives a grid of numbers. LIDAR measures distance with light. An encoder tracks how far a joint has turned. A force sensor measures pressure. A robot cannot plan around something it never sensed.</p>
+<p style="margin:0 0 12px 0;"><strong>Planning is where AI usually comes in.</strong> Some robots follow fixed rules, such as "stop if something is too close." That works when nothing changes. Others use a model that learned from data or from trial and reward. That helps in places nobody can fully plan for.</p>
+<p style="margin:0 0 12px 0;"><strong>Actuators do what they are told.</strong> Motors, hydraulics, and grippers turn a decision into motion. They do not know whether the decision was right. When a robot fails, check what it sensed and what it planned, not only the arm that moved.</p>
+<p style="margin:0 0 12px 0;"><strong>RPA is software, not a robot.</strong> It repeats steps inside a computer, usually by following rules. It has no body, so it does not sense or move anything in the physical world. Most RPA is not AI. When AI is added, it does the part that rules cannot, such as reading a form that looks different every time. That part can be wrong, so a person has to check it.</p>
+<p style="margin:0 0 12px 0;"><strong>Language models are changing the planning step.</strong> Some newer robots use one to handle a wider range of jobs. It can still be wrong and sound sure, just like the chatbots in Unit 3. Now the wrong answer can move an arm.</p>
+<p style="margin:0 0 12px 0;"><strong>Robots raise questions that better engineering cannot settle.</strong> Who sees what the camera records? Who is responsible when a learned plan causes harm? What about people who cannot stop the robot, or whose jobs change?</p>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">How the course fits together</h2>
+<table style="width:100%;border-collapse:collapse;margin:0 0 18px 0;">
+<thead><tr><th scope="col" style="padding:10px;text-align:left;vertical-align:top;background-color:#0f3265;color:#ffffff;">Part of the loop</th><th scope="col" style="padding:10px;text-align:left;vertical-align:top;background-color:#0f3265;color:#ffffff;">What it can use</th><th scope="col" style="padding:10px;text-align:left;vertical-align:top;background-color:#0f3265;color:#ffffff;">Where you learned it</th></tr></thead>
+<tbody>
+<tr><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;"><strong>Sense</strong></td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">Computer vision</td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">Unit 4</td></tr>
+<tr><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;"><strong>Plan</strong></td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;">Machine learning and deep learning</td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;">Unit 2</td></tr>
+<tr><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;"><strong>Plan</strong></td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">Reinforcement learning</td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">Unit 4</td></tr>
+<tr><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;"><strong>Plan</strong></td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;">Language models</td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#ffffff;color:#222222;border-bottom:1px solid #d0d8e0;">Unit 3</td></tr>
+<tr><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;"><strong>Act</strong></td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">Motors, hydraulics, and grippers</td><td style="padding:10px;text-align:left;vertical-align:top;background-color:#f2f6fa;color:#222222;border-bottom:1px solid #d0d8e0;">New in this unit</td></tr>
+</tbody></table>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">Skills you built</h2>
+<p style="margin:0 0 12px 0;">You can now:</p>
+<ul style="margin:0 0 14px 0;padding-left:26px;">
+<li style="margin-bottom:6px;">Name the sense, plan, act loop in a robot you have never seen before</li>
+<li style="margin-bottom:6px;">Match a sensor to the job it does</li>
+<li style="margin-bottom:6px;">Decide when fixed rules are enough and when a robot needs a learned plan</li>
+<li style="margin-bottom:6px;">Tell RPA from AI, and both from a robot</li>
+<li style="margin-bottom:6px;">Find which step failed when a robot makes a mistake</li>
+<li style="margin-bottom:6px;">Name who could be harmed, and what to require before a robot is used</li>
+</ul>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">Check yourself</h2>
+<p style="margin:0 0 12px 0;">Decide first, then check your answer.</p>
+<p style="margin:0 0 4px 0;"><strong>Every night, a program opens the day's supply emails, copies the order numbers, and types them into a form. Is it a robot?</strong></p>
+<details style="margin:0 0 16px 0;"><summary style="cursor:pointer;color:#0f3265;font-weight:bold;">Check your answer</summary><p style="margin:8px 0 0 0;padding:10px 14px;background-color:#f2f6fa;">No. It is RPA. It repeats steps inside a computer. It has no sensors in the physical world and nothing that moves.</p></details>
+<p style="margin:0 0 4px 0;"><strong>An automatic door slides open when someone walks up. Use the three questions: what does it sense, how does it decide, and what does it move? Is AI doing the deciding?</strong></p>
+<details style="margin:0 0 16px 0;"><summary style="cursor:pointer;color:#0f3265;font-weight:bold;">Check your answer</summary><p style="margin:8px 0 0 0;padding:10px 14px;background-color:#f2f6fa;">It senses a person with a motion sensor. It decides with one fixed rule: if someone is there, open. It moves the door with a motor. It has all three parts of the loop, but there is no AI in it. A simple rule is enough.</p></details>
+<p style="margin:0 0 4px 0;"><strong>A delivery robot drives into a glass wall. Its motors and its planning software worked as designed. Which step should you check first?</strong></p>
+<details style="margin:0 0 16px 0;"><summary style="cursor:pointer;color:#0f3265;font-weight:bold;">Check your answer</summary><p style="margin:8px 0 0 0;padding:10px 14px;background-color:#f2f6fa;">Sense. Cameras and LIDAR can have trouble with clear glass. If the wall never showed up in the data, the robot could not plan around it.</p></details>
+<p style="margin:0 0 4px 0;"><strong>A factory arm puts the same part in the same place all day. A hospital robot moves through halls that change every day. Which one needs a learned plan more?</strong></p>
+<details style="margin:0 0 16px 0;"><summary style="cursor:pointer;color:#0f3265;font-weight:bold;">Check your answer</summary><p style="margin:8px 0 0 0;padding:10px 14px;background-color:#f2f6fa;">The hospital robot. Nobody can write a rule for every cart, bed, and person it will meet. The factory arm can follow fixed rules because its world does not change.</p></details>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">Why this matters in your field</h2>
+<p style="margin:0 0 12px 0;">Robots and RPA already work in warehouses, hospitals, repair shops, offices, and the military. Before you rely on one, ask:</p>
+<ul style="margin:0 0 14px 0;padding-left:26px;">
+<li style="margin-bottom:6px;">What can it not sense?</li>
+<li style="margin-bottom:6px;">What does it do when it is not sure: stop, or guess?</li>
+<li style="margin-bottom:6px;">Who can stop it, and how fast?</li>
+<li style="margin-bottom:6px;">Who is responsible if it hurts someone? Name a person.</li>
+</ul>
+<h2 style="font-family:Arial,Helvetica,sans-serif;color:#0f3265;font-size:18px;font-weight:bold;margin:24px 0 10px 0;">Looking ahead</h2>
+<p style="margin:0 0 12px 0;">Unit 7: AI in the Real World is the last unit. You will look at AI that is already at work in different fields and use everything you have learned to explain it. The question stays the same: how does the machine know?</p>
+<p style="margin:0 0 12px 0;"><strong>What is due:</strong></p>
+<ul style="margin:0 0 14px 0;padding-left:26px;">
+<li style="margin-bottom:6px;">Sunday, February 28, 11:59 PM JST: Quiz 6 and Project 6</li>
+<li style="margin-bottom:6px;">Monday, March 1, 6:00 PM JST: Journal 6. We do Lab Sprint 6 in class that night. Submit it by 11:59 PM.</li>
+<li style="margin-bottom:6px;">The course ends Tuesday, March 2. Check the Unit 7 introduction for what is due.</li>
+</ul>
+<p style="margin:0 0 12px 0;">Sources for this unit are listed in the Unit 6 flip book and the Unit 6 Guide, Parts I and II.</p>
+<p style="font-size:13px;color:#555555;border-top:1px solid #d9d9d9;padding-top:10px;margin:24px 0 0 0;">This document was drafted with the assistance of an AI tool (Claude, Anthropic) and reviewed and finalized by me before posting.</p>
+</div>
+
+</body>
+</html>
